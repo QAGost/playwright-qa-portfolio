@@ -21,4 +21,14 @@ export const appConfig = {
     unauthorizedStatus: 401,
     /** Decimal places the shop shows in prices */
     priceDecimals: 2,
+    /** HTTP status of a missing resource */
+    notFoundStatus: 404,
+    /** HTTP status a mutant returns to simulate a server failure */
+    serverErrorStatus: 500,
+    /** Factor a mutant multiplies prices by */
+    mutantPriceFactor: 2,
+    /** Text a mutant appends to names, so a changed name is visible in traces */
+    mutantNameSuffix: ' (mutant)',
+    /** Mutant id for this run, from the MUTANT env variable; empty means no mutation */
+    mutant: process.env.MUTANT ?? '',
 };

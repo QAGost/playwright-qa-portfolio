@@ -126,34 +126,58 @@ itself is by design (upstream issue #843).
 Development used an AI coding assistant (Claude Code) inside guard-rails that come with the
 scaffold: a written constitution, rule files per topic, and a hook that blocks rule violations
 before a file is written. On top of that I added four commands
-([`.claude/commands/`](.claude/commands/)):
+([`.claude/commands/`](.claude/commands/)), three of which hand the work to subagents
+([`.claude/agents/`](.claude/agents/)), each with its own context, model and tools:
 
-1. **`/page <name>`** explores a page on the live site, starting from its users, and writes a
-   ranked test plan. It writes no test code and stops for review.
-2. **`/codetest <name> <priority>`** implements one priority of a reviewed plan, runs the same
-   checks as CI, runs the tests and fixes failures for at most three attempts, without ever
-   weakening a test.
-3. **`/issue <finding>`** turns one finding that I verified by hand into a bug-report draft in
+1. **`/page <name>`** runs **`test-planner`** (Opus). It explores a page on the live site, starting
+   from its users; reads the business rules in the app's source when a local clone is configured
+   (`APP_SOURCE_DIR`), and compares them with what the live app does; scores each scenario's impact
+   (who, what harm, how likely); and writes a ranked test plan. A mismatch between code and app
+   becomes a likely defect, never a test that matches the bug. It writes no test code and stops
+   for review.
+2. **`/codetest <name> <priority>`** runs **`test-writer`** (Sonnet), which implements one priority
+   of a reviewed plan, runs the same checks as CI and fixes failures for at most three attempts,
+   without ever weakening a test. Then it runs **`test-reviewer`** (Opus), which gets only the plan
+   and the file names, not the writer's report, and has no edit tools. The reviewer runs the tests
+   itself three times, checks every test can fail (below), and returns PASS or FAIL with `file:line`
+   evidence. I see both reports side by side.
+3. **`/heal <test>`** runs **`test-healer`** (Opus, read-only), which reproduces a failing test,
+   checks the live app, classifies the cause (test defect, value drift, contract drift, app defect
+   or environment) and returns a fix as a diff. Nothing is applied until I approve, and an app
+   defect never gets a test edited to match the bug.
+4. **`/issue <finding>`** turns one finding that I verified by hand into a bug-report draft in
    [`docs/bug-reports/`](docs/bug-reports/), after a read-only search for duplicates upstream. It files
    nothing: that stays my action.
-4. **`/heal <test>`** reproduces a failing test, checks the live app, classifies the cause (test defect,
-   value drift, contract drift, app defect or environment) and proposes a fix as a diff. It applies
-   nothing until I approve, and an app defect never gets a test edited to match the bug.
 
-Each command names its model. Planning (`/page`) and diagnosis (`/heal`) run on Claude Opus, where
-judgment matters most. Writing tests to a reviewed plan (`/codetest`) and drafting a report from a
-verified finding (`/issue`) run on Claude Sonnet, which is faster and cheaper for settled work.
+The agent that writes a test is never the one that signs it off: a different model, in a fresh
+context, without the writer's account of what it did. Judgment (planning, diagnosis, review) runs
+on Claude Opus; writing to a reviewed plan and drafting reports run on Claude Sonnet.
+
+**Can the test fail? Mutation at the network boundary.** A green test proves little until it has
+been seen red. [`fixtures/mutation/mutants.ts`](fixtures/mutation/mutants.ts) lists mutants that
+each break one API response the UI depends on (prices doubled, search returns nothing, login
+rejected, adding to the cart fails). With `MUTANT=<id>` set, a fixture routes the matching requests
+through it; with it unset, nothing changes.
+`node scripts/run-mutants.mjs <spec> <id> [...]` runs a green baseline first, then the spec once per
+mutant, and labels every test `killed`, `SURVIVED` or `not triggered`. A surviving mutant is a test
+that would not notice that breakage in the real app. No file is edited, so the read-only reviewer
+can run it. It covers browser tests only; API specs rely on strict schemas and per-field tests.
 
 ### The loop: a model proposes, fixed rules validate, a person approves
 
 | Stage    | Who or what                                                                                    | Examples in this repository                                                                    |
 | -------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | Propose  | The model, from evidence it gathered on the live site                                          | `/page` writes a plan, `/codetest` writes tests, `/heal` proposes a fix, `/issue` a report     |
+| Review   | A second agent on another model, with fresh context and no edit tools                          | `test-reviewer` reruns the tests, runs the mutants and returns PASS or FAIL with evidence      |
 | Validate | Rules that do not depend on the model: a hook, ESLint, `tsc`, Prettier, skill gates, the tests | A write that breaks a constitution rule is blocked and names the rule; CI runs the same checks |
 | Approve  | Me, at a gate between every step                                                               | I review the plan before tests, approve a diff before it is applied, file reports myself       |
 
-What this is: a working workflow built from Claude Code commands and checks in this repository. What it
-is not: a standalone tool for other teams. `/heal` has so far been exercised on one simulated failure (a
+What this is: a working workflow built from Claude Code commands, subagents and checks in this
+repository. What it is not: a standalone tool for other teams. Its limits, stated plainly: the
+subagents are Claude Code only (Codex, Cursor and Copilot get the skills, not the agents); the
+reviewer's "no edits" is enforced for its Write and Edit tools but only by instruction for Bash; Sonnet
+and Opus come from the same vendor, so the review is independent in context, not in kind; and UI tests
+run locally only, because the site blocks CI runners, so local runs are the UI evidence. `/heal` has so far been exercised on one simulated failure (a
 mistyped message); it has not yet been used on a real regression. The audit of the skills behind the loop
 is in [`docs/skills-audit.md`](docs/skills-audit.md).
 
@@ -252,7 +276,7 @@ pages/                    page objects and components
 fixtures/                 Playwright fixtures and Zod schemas (fixtures/api/schemas/)
 test-data/                Faker factories and curated invalid values
 enums/, config/           routes, endpoints, messages, settings
-.claude/                  AI rules, skills and the /page, /codetest, /issue and /heal commands
+.claude/                  AI rules, skills, subagents (agents/) and the /page, /codetest, /issue and /heal commands
 ```
 
 ## Roadmap
