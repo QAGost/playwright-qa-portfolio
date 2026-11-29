@@ -40,6 +40,12 @@ if touches '^(AGENTS\.md$|CLAUDE\.md$|AI-WORKFLOWS\.md$|\.claude/skills/|\.agent
     npm run --silent check:skills-crossrefs
 fi
 
+# Exemplars: the files and test titles the test-standards skill points agents
+# at. A renamed spec or test breaks a row, so specs and page objects trigger it.
+if touches '^(\.claude/skills/test-standards/references/exemplars\.md$|tests/|pages/|scripts/check-exemplars\.sh$)'; then
+    npm run --silent check:exemplars
+fi
+
 # Version surfaces.
 if touches '^(VERSION|package\.json|package-lock\.json|CHANGELOG\.md)$'; then
     npm run --silent check:version

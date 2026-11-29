@@ -30,6 +30,11 @@ This repo's Constitution (`AGENTS.md`) applies in full; the skills hold the rule
 they are needed instead of restating them here: `test-standards`, `page-objects`, `selectors`,
 `fixtures`, `enums`, `data-strategy`, `config`. What is specific to this command:
 
+- Before writing a test, read the exemplar for its kind
+  (`.claude/skills/test-standards/references/exemplars.md`) and follow its shape.
+- **Never guess.** Every locator, message, route, status code and value comes from the plan, the
+  code, the live app or the contract. Something none of them settles is a question for me, not
+  a placeholder.
 - The tag of each test comes from the plan, and the test steps are GIVEN / WHEN / THEN.
 - Locators, routes, messages and content values follow the skills; a spec holds no raw locator.
 - Specs go in `tests/app/functional/<name>.spec.ts` (or `tests/app/e2e/` for a multi-page

@@ -37,6 +37,8 @@ jobs:
 
             - run: npm ci --prefer-offline
             - run: node lint/quarantine.test.mjs
+            - name: Exemplars named by the test-standards skill still exist
+              run: bash scripts/check-exemplars.sh
 
             - name: ESLint and Constitution scan over changed TypeScript (whole project when the rules changed)
               run: |

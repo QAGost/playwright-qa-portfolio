@@ -62,3 +62,8 @@ expected value copied from whatever the app returned unless the live check shows
 `test.fail()` only for a defect the plan already records (`test-standards`).
 
 A proposal for an **app defect** never edits the test to match the bug.
+
+**Never guess.** The class and the fix rest on evidence you quote (the failing line, the trace, the
+live check). If the evidence does not settle the cause, say "unknown", name what would settle it,
+and propose no diff. A fix follows the shape of the matching exemplar
+(`.claude/skills/test-standards/references/exemplars.md`).

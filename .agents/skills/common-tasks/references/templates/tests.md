@@ -1,6 +1,6 @@
 # Test templates
 
-Prompt templates for functional, E2E, data-driven and API tests. `test-standards` owns structure and tags, `data-strategy` the data, `api-testing` the API coverage. Resolve `{area}` with `ls tests/` first.
+Prompt templates for functional, E2E, data-driven and API tests. `test-standards` owns structure and tags, `data-strategy` the data, `api-testing` the API coverage. Resolve `{area}` with `ls tests/` first. Each template's output should match the real spec named for its kind in `test-standards` → `references/exemplars.md`.
 
 ## Create a functional test
 

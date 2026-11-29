@@ -27,8 +27,9 @@ const errorLocator = (
 };
 
 /**
- * Example functional test suite for login functionality.
- * Replace this with your actual login tests.
+ * Login page (plans/login.md). Every test starts signed out; valid logins use
+ * the run user from the setup project; failed ones use a factory email or the
+ * static invalid set, never the run user, so it cannot be locked.
  */
 test.describe('functional login', () => {
     test.beforeEach(async ({ resetStorageState, appPage }) => {

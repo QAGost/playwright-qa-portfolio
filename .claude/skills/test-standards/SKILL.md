@@ -31,12 +31,13 @@ description: Use when creating or editing a spec file under tests/**, choosing a
 - Tests **must be independent**: no ordering, no shared mutable state. Setup goes in `test.beforeEach()` or a fixture.
 - Never commit explore-only or debug specs (`console.log(await page.content())`, probes).
 - A confirmed defect that the plan records is `test.fail()` plus a `// BUG:` line, never `test.skip` (`references/known-defects.md`).
+- **Never guess.** A locator, message, route, status code or value not seen in the code, the live app, the contract or the plan is unknown: look it up or ask, never a placeholder.
 - After adding or modifying a spec, run `npx playwright test <file>` and **confirm zero failures** before reporting done.
 
 ## Procedure
 
 1. Classify: functional (`tests/{area}/functional/`), API (`tests/{area}/api/`), E2E (`tests/{area}/e2e/`) or setup (`tests/{area}/*.setup.ts`). Run `ls tests/` to resolve `{area}`.
-2. Open the nearest spec of the same type and copy its import, `describe` and `beforeEach` shape; a spec that must start signed out (login, anonymous forms) calls `resetStorageState()` in `beforeEach`; everything else starts signed in. Skeletons: `references/spec-patterns.md`.
+2. Read the exemplar for the kind of test in `references/exemplars.md` and copy its import, `describe`, `beforeEach` and step shape; a spec that must start signed out (login, anonymous forms) calls `resetStorageState()` in `beforeEach`; everything else starts signed in. Skeletons: `references/spec-patterns.md`.
 3. Tag the test; when unsure which importance tag applies, read `references/tags.md`.
 4. Split the body into `test.step()` blocks named GIVEN / WHEN / THEN. An API test with more than one call follows `api-testing`.
 5. Take values from a factory or a static `.ts` file per `data-strategy`; a data-driven `for...of` loop sits inside `describe`, outside `test()`.
@@ -45,6 +46,7 @@ description: Use when creating or editing a spec file under tests/**, choosing a
 
 ## References
 
+- `references/exemplars.md`: step 2, one real spec per kind of test (API, UI, known defect, E2E, page object) and what each shows.
 - `references/spec-patterns.md`: skeletons for a functional, data-driven, E2E and setup spec.
 - `references/tags.md`: what each tag covers, how each suite runs, the three tagging mistakes.
 - `references/known-defects.md`: `test.fail()` for a recorded defect versus `test.skip` for a contract mismatch.
