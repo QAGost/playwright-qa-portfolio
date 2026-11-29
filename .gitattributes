@@ -7,3 +7,10 @@
 # Windows batch files are the one exception: cmd.exe expects CRLF.
 *.cmd text eol=crlf
 *.bat text eol=crlf
+
+# GitHub language statistics (Linguist): count the project's own code only.
+# .agents/skills/ is a byte-for-byte copy generated from .claude/skills/; the
+# skill-creator and playwright-cli skills are vendored upstream (skills-lock.json).
+.agents/skills/** linguist-generated
+.claude/skills/skill-creator/** linguist-vendored
+.claude/skills/playwright-cli/** linguist-vendored
