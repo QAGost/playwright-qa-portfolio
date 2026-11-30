@@ -65,6 +65,9 @@ export enum ApiEndpoints {
     PRODUCTS = '/products',
     PRODUCTS_SEARCH = '/products/search',
     FAVORITES = '/favorites',
+    CARTS = '/carts',
+    PAYMENT_CHECK = '/payment/check',
+    INVOICES = '/invoices',
 }
 
 /**
