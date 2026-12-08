@@ -8,6 +8,7 @@ import {
     UnauthorizedResponseSchema,
 } from '../../../fixtures/api/schemas/util/errorResponseSchema';
 import { expect, test } from '../../../fixtures/pom/test-options';
+import { getRunUser } from '../../../helpers/app/createStorageState';
 import { INVALID_LOGIN_ATTEMPTS } from '../../../test-data/static/app/invalidCredentials';
 
 /*
@@ -37,6 +38,31 @@ test.describe('api/login', () => {
 
             expect(status).toBe(200);
             expect(UserResponseSchema.parse(body)).toBeTruthy();
+            const login = UserResponseSchema.parse(body);
+            expect(login.access_token).not.toBe('');
+            expect(login.expires_in).toBeGreaterThan(1);
+            expect(login.token_type).toBe('bearer');
+        }
+    );
+
+    // The login page strips a leading space; the API does not.
+    test(
+        'should reject an email with a leading space (API does not trim)',
+        { tag: '@api' },
+        async ({ apiRequest }) => {
+            const runUser = getRunUser();
+            const { status, body } = await apiRequest<UnauthorizedResponse>({
+                method: 'POST',
+                url: ApiEndpoints.LOGIN,
+                baseUrl: process.env.API_URL,
+                body: {
+                    email: ' ' + runUser.email,
+                    password: runUser.password,
+                },
+            });
+
+            expect(status).toBe(401);
+            expect(UnauthorizedResponseSchema.parse(body)).toBeTruthy();
         }
     );
 

@@ -8,6 +8,7 @@ import { expect, test } from '../../../fixtures/pom/test-options';
 import { AppPage } from '../../../pages/app/app.page';
 import { generateLoginCredentials } from '../../../test-data/factories/app/user.factory';
 import { INVALID_LOGIN_ATTEMPTS } from '../../../test-data/static/app/invalidCredentials';
+import { getRunUser } from '../../../helpers/app/createStorageState';
 
 /** Maps an expected-error kind from the static data to its page-object locator. */
 const errorLocator = (
@@ -60,10 +61,8 @@ test.describe('functional login', () => {
         { tag: '@smoke' },
         async ({ page, appPage, apiRequest }) => {
             await test.step('WHEN user enters valid credentials', async () => {
-                await appPage.login(
-                    process.env.APP_EMAIL!,
-                    process.env.APP_PASSWORD!
-                );
+                const runUser = getRunUser();
+                await appPage.login(runUser.email, runUser.password);
             });
 
             await test.step('THEN the account page opens and the user is signed in', async () => {
@@ -94,6 +93,24 @@ test.describe('functional login', () => {
                 await expect(appPage.nav.userMenu).toHaveText(
                     `${first_name ?? ''} ${last_name ?? ''}`
                 );
+            });
+        }
+    );
+
+    test(
+        'should login when the email has a leading space',
+        { tag: '@smoke' },
+        async ({ page, appPage }) => {
+            await test.step('WHEN user enters the email with a leading space', async () => {
+                const runUser = getRunUser();
+                await appPage.login(' ' + runUser.email, runUser.password);
+            });
+
+            await test.step('THEN the account page opens', async () => {
+                await expect(page).toHaveURL(
+                    `${process.env.APP_URL!}${AppRoutes.ACCOUNT}`
+                );
+                await expect(appPage.accountHeading).toBeVisible();
             });
         }
     );
