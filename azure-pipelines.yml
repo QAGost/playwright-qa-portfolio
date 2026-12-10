@@ -8,6 +8,12 @@
 #
 # No secrets: the setup-api project registers its own run user, and the site
 # removes all user data hourly.
+#
+# No browser install: the api project uses the request context only and never
+# launches a browser (playwright.config.ts).
+#
+# Not a GitHub merge gate: the GitHub Actions job `api-tests` is the required
+# check; this pipeline runs the same suite for the Azure Tests tab and reports.
 
 trigger:
     branches:
@@ -62,9 +68,6 @@ jobs:
                   echo "API_URL=$API_URL"
                 } > env/.env.dev
             displayName: Write env file from pipeline variables
-
-          - script: npx playwright install --with-deps chromium
-            displayName: Install Playwright browser
 
           - script: npx playwright test --project=api
             displayName: Run Playwright tests (API)

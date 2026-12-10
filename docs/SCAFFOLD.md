@@ -545,7 +545,7 @@ root/
 │   ├── workflows/
 │   │   ├── lint.yml           # ESLint on changed TypeScript, tsc, the test-runner check, Prettier (pushes to main, every PR)
 │   │   ├── skill-lint.yml     # The eight rule-layer gates and the version gate
-│   │   ├── playwright.yml     # API tests against the demo app (non-blocking)
+│   │   ├── playwright.yml     # API tests against the demo app (job api-tests, a required check)
 │   │   ├── template-smoke.yml # Pack the initializer, scaffold projects, run their gates
 │   │   ├── worktree-setup.yml # ShellCheck and a real worktree run of the Orca setup script (Linux, macOS)
 │   │   └── release.yml        # Publish create-agentic-playwright on a version tag

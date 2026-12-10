@@ -9,9 +9,15 @@ name: Playwright Tests
 # Cloudflare bot protection, which challenges datacenter IPs like GitHub's
 # runners. The full suite (UI included) runs green locally.
 #
-# Not a required branch check: the suite depends on a third-party demo API,
-# and its downtime should not block merges (skill-lint and the template
-# smoke test are the deterministic gates).
+# Quality gate: the job id `api-tests` is the check name the main-branch
+# ruleset requires, so a red API run blocks the merge. Renaming the job
+# means renaming it in the ruleset too, or every pull request blocks.
+# Trade-off: the suite depends on a third-party demo API, so an outage of
+# that API also blocks merges until it recovers (re-run the job then).
+# The UI suite stays out of CI (above), so it is never a gate.
+#
+# No browser install: the api project uses the request context only and
+# never launches a browser (playwright.config.ts).
 #
 # Triggers: every push to main and every pull request; manually from the
 # Actions tab ("Run workflow", any branch; only users with write access);
@@ -35,7 +41,7 @@ permissions:
     contents: read
 
 jobs:
-    test:
+    api-tests:
         runs-on: ubuntu-latest
         timeout-minutes: 30
         env:
@@ -61,9 +67,6 @@ jobs:
                     echo "APP_URL=$APP_URL"
                     echo "API_URL=$API_URL"
                   } > env/.env.dev
-
-            - name: Install Playwright browser
-              run: npx playwright install --with-deps chromium
 
             - name: Run Playwright tests (API — see header comment)
               run: npx playwright test --project=api
