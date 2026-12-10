@@ -24,6 +24,9 @@ name: Playwright Tests
 # and daily, so the badge shows whether the third-party API still behaves
 # today, not just on the day of the last push. GitHub pauses scheduled runs
 # after 60 days without repository activity.
+#
+# Other repositories run the same suite through reusable-api-tests.yml, not
+# this file; keep the two files' steps in sync.
 
 on:
     push:
