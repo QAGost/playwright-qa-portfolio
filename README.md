@@ -16,6 +16,8 @@ Principal QA role.
   invoice).
 - **A finding with evidence:** the [cart double-click bug report](docs/bug-reports/cart-double-click.md),
   and the [test that tracks it](tests/app/functional/product-page.spec.ts) (PP-06).
+- **Quality gates:** [what blocks a merge](#ci-and-quality-gates) here, and the same API suite as a
+  required check in another repository ([cross-repo-quality-gate](https://github.com/QAGost/cross-repo-quality-gate)).
 - **Performance:** the separate [k6 repository](https://github.com/QAGost/k6-toolshop-load).
 
 A risk-based test suite in **Playwright and TypeScript** for
@@ -47,8 +49,8 @@ What this repository is meant to show:
 | **E2E**                   | Does a whole journey work across pages?               | Done: search → product → cart → checkout → invoice (checkout plan: [`checkout.md`](plans/checkout.md))        | [`tests/app/e2e/`](tests/app/e2e/)                                                  |
 | **Performance**           | Is it fast enough under load?                         | [k6-toolshop-load](https://github.com/QAGost/k6-toolshop-load): smoke and gentle browse load, with thresholds | n/a                                                                                 |
 
-The full suite (API and UI) runs green locally. CI runs the static checks and the API tests on
-every push (see [CI](#ci)).
+The full suite (API and UI) runs green locally. In CI, the static checks, the security scans and
+the API tests gate every pull request (see [CI and quality gates](#ci-and-quality-gates)).
 
 ## Test strategy
 
@@ -226,20 +228,42 @@ bugs, so the failures are version differences, not seeded bugs:
 Running the suite there would need per-environment payloads and navigation from the home page, so
 it is parked. Hunting the seeded bugs by hand is the cheaper use of that site.
 
-## CI
+## CI and quality gates
 
-GitHub Actions runs on every push to `main`:
+`main` takes changes only through pull requests. A ruleset with no bypass list, so it binds the
+owner too, blocks the merge until every required check passes:
 
-- **Lint:** ESLint, a constitution scan, TypeScript, Prettier over every file (Markdown included)
-  and a check that the test runner collects the suite.
-- **Playwright Tests (API):** the API project, with no credentials at all (the run user is
-  self-provisioned).
-- **Security:** secret scanning, `npm audit` and CodeQL, also weekly (see below).
+| Gate            | Required check                                       | Blocks the merge on                                                                                          |
+| --------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Lint            | `eslint`                                             | ESLint and the constitution scan, TypeScript, Prettier over every file, or a suite the runner cannot collect |
+| API tests       | `api-tests`                                          | Any failing API test; no credentials, the run user is self-provisioned                                       |
+| Secrets         | `secrets`                                            | A leaked credential, verified or unknown (TruffleHog)                                                        |
+| Dependencies    | `dependency-audit`, `dependency-review`              | A high or critical vulnerability in the lock file, or a pull request that adds a vulnerable dependency       |
+| Static analysis | `codeql (javascript-typescript)`, `codeql (actions)` | A new code scanning alert of high severity or above, in the TypeScript or in the workflow files              |
 
-The UI tests run locally only: according to the scaffold's CI notes, the public site's UI sits
-behind bot protection that challenges GitHub's runners. The planned fix is to run CI against a
-fresh copy of the app in Docker (its licence allows running it for private, non-commercial use, so
-this needs checking first), which also gives Linux screenshot baselines.
+Not gates, on purpose:
+
+- **UI tests run locally only.** The public site's UI sits behind bot protection that challenges
+  CI runners, so a UI gate would fail whatever the code did. The planned fix is CI against a fresh
+  copy of the app in Docker (its licence allows private, non-commercial use, so this needs
+  checking first), which also gives Linux screenshot baselines.
+- **Azure DevOps** runs the same API suite on every pull request and publishes the results to its
+  Tests tab. It reports on the pull request but is not required: one blocking run of the suite is
+  enough.
+- **A daily scheduled run** of the API suite shows whether the third-party API still behaves, without
+  waiting for a push.
+
+The trade-off of the API gate: it depends on a third-party demo API, so an outage of that API also
+blocks merges until it recovers. For a suite this fast, re-running the check is cheaper than letting
+untested changes through.
+
+**Across repositories.** The API suite is also published as a reusable workflow
+([`reusable-api-tests.yml`](.github/workflows/reusable-api-tests.yml)).
+[cross-repo-quality-gate](https://github.com/QAGost/cross-repo-quality-gate) stands in for an app
+team's repository: its CI calls the suite, and its own ruleset requires `qa-api-suite / api-tests`
+before anything merges. This is the usual pattern when the QA suite lives in its own repository.
+CodeQL flagged the first version, which took the caller's ref in a workflow that also runs with
+`main`'s privileges; the entry point now lives in its own file, triggered only by other repositories.
 
 ## Code quality and supply-chain security
 
