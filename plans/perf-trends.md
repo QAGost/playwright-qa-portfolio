@@ -44,7 +44,8 @@ playwright.yml (scheduled and manual runs only)
 
 1. **Measure at the single choke point.** `apiRequest()` in `fixtures/api/plain-function.ts`
    wraps the `request.get/post/...` call with a monotonic clock and returns the duration with the
-   status and body. The `apiRequest` fixture records it as a test annotation (`type: 'perf'`).
+   status and body. The `apiRequest` fixture records it as a test annotation (`type: 'perf'`,
+   `kind: 'api'`; the `measure` fixture below writes `kind: 'action'`).
    Specs do not change. Helper fixtures that call `plain-function.ts` directly record it the same
    way.
 2. **Name endpoints by template, not by URL.** `/users/01JX.../` becomes `/users/{id}`, and the
@@ -79,6 +80,55 @@ the 10k limit.
 Error answers (`4xx`) are kept as their own series: a 401 that takes 3 s is a finding too, but it
 must not blur the `2xx` trend.
 
+**What this is not: UI load time.** An API timing is the backend's share of a user action. A UI
+login also loads the page, starts the app, draws the form and, after the click, loads and draws
+the account page. A front-end slowdown (a bigger bundle, slow rendering, a slow third-party
+script) shows up there and never in the API trend. The next section covers that half.
+
+## UI action timings: the `measure` fixture
+
+The user-facing metric is **time from an action until the element the user waits for is
+visible**: click "Login", stop the clock when the account page heading appears. A fixture makes
+that explicit in the spec:
+
+```ts
+await measure(PerfMetrics.UI_LOGIN, async () => {
+    await loginPage.submit(user);
+    await accountPage.heading.waitFor({ state: 'visible' });
+});
+await expect(accountPage.heading).toBeVisible();
+```
+
+Design rules:
+
+1. **No `page` dependency.** The fixture asks for no other fixture, so an API test that uses it
+   never launches a browser (CI installs none).
+2. **Time with `locator.waitFor()`, assert after.** `expect(...).toBeVisible()` re-checks at
+   growing intervals (100, 250, 500 ms…), which can add hundreds of milliseconds to the timing;
+   `waitFor` returns as soon as the element appears.
+3. **Time only the action.** The clock starts at the action and stops at the locator; data setup
+   and navigation to the starting page stay outside.
+4. **One annotation per sample, written at once:** `type: 'perf'`, the same type as the API
+   timings, with `{ kind: 'action', metric, ms, retry }`. One reporter ships both; `retry` lets it
+   drop retried attempts.
+5. **Visible in reports.** The action runs inside `test.step('<metric> (timed)')`, so it appears
+   by name in the HTML report and the trace.
+6. **Repo rules.** `fixtures/perf/perf-fixture.ts`, merged into `fixtures/pom/test-options.ts`
+   (specs import only from there); metric names in a `PerfMetrics` enum in `enums/util/perf.ts`;
+   the fixture returns the action's result, so it can wrap any call.
+
+**Where UI timings are pushed.** Only from a consistent machine; laptop numbers vary with Wi-Fi
+and load and would make the trend meaningless. Today the UI runs on laptops only (Cloudflare
+blocks CI runners), so UI timings go to the HTML report and are not pushed. Two routes to a
+consistent source, to try in this order:
+
+1. **Grafana Synthetic Monitoring browser check:** a k6 browser script (same idea: click, wait for
+   the locator) runs from Grafana's probes on a schedule and writes into the same stack. Open
+   question: whether Cloudflare challenges the probes. One trial check settles it.
+2. **The Docker copy of the app in CI** (pending Testsmith's answer): the Playwright UI specs run on
+   the scheduled CI run, and `measure` samples are pushed like the API ones, labelled
+   `kind="action"`.
+
 ## Dashboard and alert
 
 - **Panels:** per endpoint, the per-run median with the 14-day range shaded; a table of this week's
@@ -92,8 +142,8 @@ must not blur the `2xx` trend.
 ## How to read it honestly
 
 - **One sample source.** GitHub's runners are in Azure data centres; timings are "as seen from CI",
-  network included. That is consistent day to day, which is what a trend needs, but it is not what
-  a customer in a browser sees.
+  network included. That is consistent day to day, which is what a trend needs, but it is the
+  backend's share of an action, not what a customer in a browser sees (see "What this is not").
 - **A demo site I do not control.** A slowdown here is a signal to show the pattern, not a finding
   to fix. On a real product the same setup points at staging, and an alert opens a ticket.
 - **Few points.** Four runs a day give about 56 points per endpoint in the retention window:
@@ -102,8 +152,8 @@ must not blur the `2xx` trend.
 
 ## Out of scope
 
-- **UI timings** (page load, Web Vitals): the UI does not run in CI (Cloudflare). Revisit with the
-  Docker copy of the app, through the browser's Navigation Timing API.
+- **Pushing UI timings** until a consistent source exists (see the `measure` section). The fixture
+  itself is in scope. Page-load metrics (Navigation Timing, Web Vitals) wait for the same.
 - **Load:** k6, separate repository. Pushing k6 results to the same Grafana stack is a k6-repo task.
 - **Failing builds on timings:** trends only. A timing assertion against a third-party site would
   fail on network weather.
@@ -139,7 +189,9 @@ follow for the record.
 ## Proposal
 
 - Scope: `plans/perf-trends.md` only; code follows after review. Then: `plain-function.ts` and
-  `api-request-fixture.ts` (timing and annotation), `reporters/perf-trends.ts` and its unit test,
+  `api-request-fixture.ts` (timing and annotation), the `measure` fixture
+  (`fixtures/perf/perf-fixture.ts`, `fixtures/pom/test-options.ts`, `enums/util/perf.ts`) and a
+  first use in the login spec, `reporters/perf-trends.ts` and its unit test,
   `playwright.config.ts` (register the reporter), `playwright.yml` (Grafana values on schedule
   and manual runs; cron every 6 hours), `env/.env.example`, `docs/grafana/` (dashboard JSON),
   README (link and a short section).
@@ -151,4 +203,6 @@ follow for the record.
     - +: decisions A to E taken; endpoint, user id and token in place.
     - -: the endpoint has only answered 401 without credentials; token and payload acceptance
       are confirmed by the first manual run.
-- Unknowns: whether the first push is accepted (settled by one manual run).
+- Unknowns: whether the first push is accepted (settled by one manual run); whether Cloudflare
+  lets Grafana's Synthetic Monitoring probes through (settled by one trial check, and only
+  affects when UI timings are pushed).
