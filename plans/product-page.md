@@ -125,7 +125,8 @@ to the run user and are removed through the API (`GET` then `DELETE`) in `afterE
 | PP-16 | P4       | `@regression` | Quantity maximum (99) and decimals                                                                             | none                  | not automated (Q4)        |
 | PP-17 | P5       | `@regression` | Purchase controls accessibility structure                                                                      | `toMatchAriaSnapshot` | planned                   |
 
-All scenarios open the product by searching for a curated product **name** (never an id) and
+All scenarios open the product by searching for the **name** (never an id) of a product that
+is in stock when the test starts (`findProductToBuy()` in `helpers/app/products.ts`), and
 run signed out, except PP-09 and PP-10 (run user). The cart is anonymous per browser tab, so
 every test starts with a fresh cart without any cleanup. PP-09 and PP-10 revert their own
 favourites; they mutate only the run user's own data, so they are `@regression`, not
@@ -135,14 +136,14 @@ favourites; they mutate only the run user's own data, so they are `@regression`,
 
 - Preconditions: signed out, on `/`.
 - Steps (Given / When / Then):
-    1. GIVEN the shopper searched for a curated product name and opened that product
+    1. GIVEN the shopper searched for an in-stock product's name and opened that product
     2. WHEN the product page has loaded
     3. THEN name, price, category, brand, description and at least one specification row are
        shown, with the three action buttons
 - Expected: h1 equals the name opened; price element holds a number; category and brand are not
   empty; description is not empty; the specifications table has one or more rows; "Add to cart",
   "Add to favourites" and "Compare" are visible. No exact descriptions or prices are hardcoded.
-- Data: curated product name in `test-data/static/app/` (extend `search-terms.ts`).
+- Data: `findProductToBuy()`; a fixed name failed here when shoppers had sold it out (2026-12-13).
 - Cleanup: none: read-only.
 - Visual: none.
 - Evidence screenshots: the product page.
@@ -205,7 +206,8 @@ favourites; they mutate only the run user's own data, so they are `@regression`,
 - Observed: badge 2, `/checkout` quantity 1, total $14.15; two carts were created.
 - Bug report (draft): [`docs/bug-reports/cart-double-click.md`](../docs/bug-reports/cart-double-click.md).
 - If confirmed: written with the correct expectation and marked `test.fail()` with a `// BUG:`
-  line, and a bug report is drafted alongside the login double-click report.
+  line, and a bug report is drafted alongside the login double-click report. The mark sits just
+  before the final check, so a sold-out product or a broken step cannot pass as the known bug.
 
 ### PP-07: Signed-out visitor pressing Favourites gets a message (P2, `@sanity`)
 
@@ -275,8 +277,8 @@ favourites; they mutate only the run user's own data, so they are `@regression`,
 - Enums: `AppRoutes.CHECKOUT = '/checkout'`, `AppRoutes.FAVORITES = '/account/favorites'`;
   `ApiEndpoints.FAVORITES = '/favorites'`, `ApiEndpoints.PRODUCTS = '/products'`;
   `Messages` for the four toasts above.
-- Static data: a curated product name (`Combination Pliers`) in
-  `test-data/static/app/search-terms.ts`; invalid quantities (`0`, `-3`, `abc`) in
+- Product: chosen at run time by `findProductToBuy()` in `helpers/app/products.ts`.
+- Static data: invalid quantities (`0`, `-3`, `abc`) in
   `test-data/static/util/invalid-values.ts`.
 - Factories: random unknown product id (`faker.string.alphanumeric`) for PP-08.
 - Schemas: `fixtures/api/schemas/app/productSchema.ts` (product, built from `ProductResponse`);
