@@ -8,6 +8,7 @@ import {
 import {
     aggregateSamples,
     endpointTemplate,
+    escapeTag,
     median,
     perfAnnotation,
     statusClass,
@@ -125,6 +126,12 @@ test.describe('aggregateSamples and toLineProtocol', () => {
                 fields: { median_ms: 300, max_ms: 300, count: 1 },
             },
         ]);
+    });
+
+    test('escapes every special character in a tag', () => {
+        expect(escapeTag('a,b=c d')).toBe('a\\,b\\=c\\ d');
+        expect(escapeTag('a\\')).toBe('a\\\\');
+        expect(escapeTag('a\r\nb')).toBe('a\\ b');
     });
 
     test('formats Influx line protocol with sorted, escaped tags', () => {

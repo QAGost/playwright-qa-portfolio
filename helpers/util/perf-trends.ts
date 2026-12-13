@@ -146,13 +146,15 @@ export function aggregateSamples(
 }
 
 /**
- * Escapes a tag key or value for Influx line protocol (commas, equals signs, spaces).
+ * Escapes a tag key or value for Influx line protocol: backslashes, commas,
+ * equals signs and spaces. A line break would end the line early and cannot be
+ * escaped, so it becomes a space.
  *
  * @param value - The raw tag key or value.
  * @returns The escaped text.
  */
 export function escapeTag(value: string): string {
-    return value.replace(/([,= ])/g, '\\$1');
+    return value.replace(/[\r\n]+/g, ' ').replace(/([\\,= ])/g, '\\$1');
 }
 
 /**
