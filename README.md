@@ -233,13 +233,13 @@ it is parked. Hunting the seeded bugs by hand is the cheaper use of that site.
 `main` takes changes only through pull requests. A ruleset with no bypass list, so it binds the
 owner too, blocks the merge until every required check passes:
 
-| Gate            | Required check                                       | Blocks the merge on                                                                                          |
-| --------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Lint            | `eslint`                                             | ESLint and the constitution scan, TypeScript, Prettier over every file, or a suite the runner cannot collect |
-| API tests       | `api-tests`                                          | Any failing API test; no credentials, the run user is self-provisioned                                       |
-| Secrets         | `secrets`                                            | A leaked credential, verified or unknown (TruffleHog)                                                        |
-| Dependencies    | `dependency-audit`, `dependency-review`              | A high or critical vulnerability in the lock file, or a pull request that adds a vulnerable dependency       |
-| Static analysis | `codeql (javascript-typescript)`, `codeql (actions)` | A new code scanning alert of high severity or above, in the TypeScript or in the workflow files              |
+| Gate            | Required check                                       | Blocks the merge on                                                                                                      |
+| --------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Lint            | `eslint`                                             | ESLint and the constitution scan, TypeScript, unit tests, Prettier over every file, or a suite the runner cannot collect |
+| API tests       | `api-tests`                                          | Any failing API test; no credentials, the run user is self-provisioned                                                   |
+| Secrets         | `secrets`                                            | A leaked credential, verified or unknown (TruffleHog)                                                                    |
+| Dependencies    | `dependency-audit`, `dependency-review`              | A high or critical vulnerability in the lock file, or a pull request that adds a vulnerable dependency                   |
+| Static analysis | `codeql (javascript-typescript)`, `codeql (actions)` | A new code scanning alert of high severity or above, in the TypeScript or in the workflow files                          |
 
 Not gates, on purpose:
 
@@ -250,8 +250,9 @@ Not gates, on purpose:
 - **Azure DevOps** runs the same API suite on every pull request and publishes the results to its
   Tests tab. It reports on the pull request but is not required: one blocking run of the suite is
   enough.
-- **A daily scheduled run** of the API suite shows whether the third-party API still behaves, without
-  waiting for a push.
+- **A scheduled run every 6 hours** shows whether the third-party API still behaves, without waiting
+  for a push. It also sends the response time of each API call to Grafana, as a trend and never as a
+  pass or fail ([plan](plans/perf-trends.md)).
 
 The trade-off of the API gate: it depends on a third-party demo API, so an outage of that API also
 blocks merges until it recovers. For a suite this fast, re-running the check is cheaper than letting
@@ -298,6 +299,7 @@ tests/app/e2e/            end-to-end journeys
 tests/app/*.setup.ts      test-user provisioning, API token, browser session
 pages/                    page objects and components
 fixtures/                 Playwright fixtures and Zod schemas (fixtures/api/schemas/)
+reporters/                custom Playwright reporter: API and login timings to Grafana
 test-data/                Faker factories and curated invalid values
 enums/, config/           routes, endpoints, messages, settings
 .claude/                  AI rules, skills, subagents (agents/) and the /page, /codetest, /issue and /heal commands

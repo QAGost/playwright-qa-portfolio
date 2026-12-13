@@ -112,10 +112,22 @@ export class AppPage {
      * ```
      */
     async login(email: string, password: string): Promise<void> {
-        await this.emailInput.fill(email);
-        await this.passwordInput.fill(password);
+        await this.fillCredentials(email, password);
 
         await this.loginButton.click();
+    }
+
+    /**
+     * Fills in the login form without submitting it, so a test can time the
+     * submit on its own (the `measure` fixture, plans/perf-trends.md).
+     *
+     * @param {string} email - The user's email address.
+     * @param {string} password - The user's password.
+     * @returns {Promise<void>} Resolves when both fields are filled.
+     */
+    async fillCredentials(email: string, password: string): Promise<void> {
+        await this.emailInput.fill(email);
+        await this.passwordInput.fill(password);
     }
 
     /**

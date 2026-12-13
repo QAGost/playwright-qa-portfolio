@@ -1,5 +1,7 @@
 import type { Locator } from '@playwright/test';
+import { perfTrendsConfig } from '../../../config/util/util';
 import { ApiEndpoints, AppRoutes } from '../../../enums/app/app';
+import { PerfMetrics } from '../../../enums/util/perf';
 import {
     CurrentUser,
     CurrentUserSchema,
@@ -59,10 +61,19 @@ test.describe('functional login', () => {
     test(
         'should login successfully with valid credentials',
         { tag: '@smoke' },
-        async ({ page, appPage, apiRequest }) => {
+        async ({ page, appPage, apiRequest, measure }) => {
             await test.step('WHEN user enters valid credentials', async () => {
                 const runUser = getRunUser();
-                await appPage.login(runUser.email, runUser.password);
+                await appPage.fillCredentials(runUser.email, runUser.password);
+                // Timed from the click until the user can carry on: the account
+                // heading is visible (plans/perf-trends.md). Asserted after.
+                await measure(PerfMetrics.UI_LOGIN, async () => {
+                    await appPage.submit();
+                    await appPage.accountHeading.waitFor({
+                        state: 'visible',
+                        timeout: perfTrendsConfig.actionTimeoutMs,
+                    });
+                });
             });
 
             await test.step('THEN the account page opens and the user is signed in', async () => {

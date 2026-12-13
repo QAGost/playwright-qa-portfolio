@@ -118,6 +118,11 @@ jobs:
                       exit 1
                   fi
 
+            # helpers/ and reporters/ (the perf-trends reporter pushes to a local
+            # server here): no browser, no site, no env file.
+            - name: Unit tests (helpers and reporters)
+              run: npx playwright test --project=unit
+
             # lint-staged runs `prettier --write` only on staged files from a
             # local checkout; this is the un-bypassable formatting gate.
             - name: Prettier (whole project)

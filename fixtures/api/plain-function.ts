@@ -13,9 +13,10 @@ import type { AuthType } from './api-types';
  * @param {Record<string, unknown> | null} [params.body=null] - The body to send with the request (for POST and PUT requests).
  * @param {string} [params.headers] - Authentication token for the Authorization header.
  * @param {AuthType} [params.authType='Bearer'] - Authentication scheme to use (Bearer, Token, or Basic).
- * @returns {Promise<{ status: number; body: unknown }>} - An object containing the status code and the parsed response body.
+ * @returns {Promise<{ status: number; body: unknown; durationMs: number }>} - An object containing the status code, the parsed response body and the call's duration.
  *    - `status`: The HTTP status code returned by the server.
  *    - `body`: The parsed JSON response body from the server.
+ *    - `durationMs`: Milliseconds from sending the request to receiving the response (body parsing excluded).
  */
 export async function apiRequest({
     request,
@@ -33,7 +34,7 @@ export async function apiRequest({
     body?: Record<string, unknown> | null;
     headers?: string;
     authType?: AuthType;
-}): Promise<{ status: number; body: unknown }> {
+}): Promise<{ status: number; body: unknown; durationMs: number }> {
     let response: APIResponse;
 
     const options: {
@@ -54,6 +55,7 @@ export async function apiRequest({
 
     const fullUrl = baseUrl ? `${baseUrl}${url}` : url;
 
+    const start = performance.now();
     switch (method.toUpperCase()) {
         case 'POST':
             response = await request.post(fullUrl, options);
@@ -73,6 +75,7 @@ export async function apiRequest({
         default:
             throw new Error(`Unsupported HTTP method: ${method}`);
     }
+    const durationMs = Math.round(performance.now() - start);
 
     const status = response.status();
 
@@ -92,5 +95,5 @@ export async function apiRequest({
         );
     }
 
-    return { status, body: bodyData };
+    return { status, body: bodyData, durationMs };
 }

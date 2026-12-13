@@ -39,6 +39,9 @@ export default defineConfig({
         ['html', { open: 'never' }],
         ['junit', { outputFile: 'results/junit.xml' }],
         ['list'],
+        /* Timing trends to Grafana; silent unless the GRAFANA_METRICS_* values are set
+           (CI scheduled and manual runs only, plans/perf-trends.md) */
+        ['./reporters/perf-trends.ts'],
     ],
 
     /* Shared settings for all projects */
@@ -75,6 +78,14 @@ export default defineConfig({
 
     /* Configure projects */
     projects: [
+        /* Unit tests of helpers/ and reporters/ - no browser, no site, no setup.
+           Runs in the Lint workflow. */
+        {
+            name: 'unit',
+            testDir: '.',
+            testMatch: /[\\/](helpers|reporters)[\\/].*\.test\.ts$/,
+        },
+
         /* API auth setup - mints the access token over HTTP, no browser.
            Its own project so the `api` project never depends on a UI login. */
         {
