@@ -4,7 +4,9 @@ name: Reusable API Tests
 # `uses: QAGost/playwright-qa-portfolio/.github/workflows/reusable-api-tests.yml@<ref>`
 # and can require its check as a merge gate (demo caller:
 # QAGost/cross-repo-quality-gate). This repository's own runs use
-# playwright.yml; keep the two files' steps in sync.
+# playwright.yml; keep the two files' steps in sync, except the Grafana
+# values: a caller's run never pushes timing trends into this repository's
+# Grafana stack, so the perf-trends reporter stays silent here.
 #
 # A separate file, with workflow_call as its only trigger, on purpose: the
 # checkout takes its ref from the caller (tests-ref). In playwright.yml,

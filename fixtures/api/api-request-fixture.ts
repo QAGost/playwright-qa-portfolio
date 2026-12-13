@@ -4,6 +4,11 @@ import {
     loadUserAccessToken,
 } from '../../helpers/app/createStorageState';
 import { apiRequest as apiRequestOriginal } from './plain-function';
+import { PerfSampleKinds } from '../../enums/util/perf';
+import {
+    endpointTemplate,
+    perfAnnotation,
+} from '../../helpers/util/perf-trends';
 import {
     ApiRequestFn,
     ApiRequestMethods,
@@ -37,7 +42,7 @@ export const test = base.extend<ApiRequestMethods, ApiWorkerFixtures>({
      * @param {object} request - The request object.
      * @param {function} use - The use function to provide the API request function.
      */
-    apiRequest: async ({ request }, use) => {
+    apiRequest: async ({ request }, use, testInfo) => {
         const apiRequestFn: ApiRequestFn = async <T = unknown>({
             method,
             url,
@@ -55,6 +60,18 @@ export const test = base.extend<ApiRequestMethods, ApiWorkerFixtures>({
                 headers,
                 authType,
             });
+
+            // Timing sample for the perf-trends reporter (plans/perf-trends.md);
+            // pushed only from scheduled and manual CI runs.
+            testInfo.annotations.push(
+                perfAnnotation({
+                    kind: PerfSampleKinds.API,
+                    method,
+                    endpoint: endpointTemplate(url),
+                    status: response.status,
+                    ms: response.durationMs,
+                })
+            );
 
             return {
                 status: response.status,

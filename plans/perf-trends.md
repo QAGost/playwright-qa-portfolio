@@ -7,8 +7,11 @@
 - Destination: Grafana Cloud, free tier (10k active series, 14 days metrics retention, no card;
   checked 2026-12-10 on grafana.com/pricing).
 - Status: Reviewed 2026-12-10; decisions A to E taken by the repo owner (recommendations
-  accepted). Grafana token secret and the URL and user variables are set on the repository. Next:
-  build, starting with one manual push to confirm the endpoint accepts the token and payload.
+  accepted). Grafana token secret and the URL and user variables are set on the repository.
+  Built 2026-12-11 (branch `feat/perf-trends`): API timing, the `measure` fixture with its first
+  use in the login spec, the reporter and its unit tests, the 6-hour schedule. Checked locally:
+  a fake token is rejected by Grafana with 401, and a local sink received the expected lines.
+  Next: one manual CI run with the real token, then the dashboard (`docs/grafana/`) and README.
 
 ## Why, and why now
 
@@ -37,7 +40,7 @@ playwright.yml (scheduled and manual runs only)
   └─ npx playwright test --project=api
        ├─ apiRequest() times each call ─▶ test annotation {method, endpoint, status, ms}
        └─ perf-trends reporter (onEnd)
-            ├─ drops retried and failed attempts
+            ├─ keeps passing results only
             ├─ groups by method + endpoint + status class, takes median, max, count
             └─ POSTs one batch (Influx line protocol) to Grafana Cloud ─▶ dashboard, alert
 ```
@@ -46,15 +49,19 @@ playwright.yml (scheduled and manual runs only)
    wraps the `request.get/post/...` call with a monotonic clock and returns the duration with the
    status and body. The `apiRequest` fixture records it as a test annotation (`type: 'perf'`,
    `kind: 'api'`; the `measure` fixture below writes `kind: 'action'`).
-   Specs do not change. Helper fixtures that call `plain-function.ts` directly record it the same
-   way.
+   Specs do not change. Built 2026-12-11: the example helper fixture (`createdResource`) calls
+   `plain-function.ts` directly and is not timed; a real helper fixture would record the
+   `durationMs` the function now returns.
 2. **Name endpoints by template, not by URL.** `/users/01JX.../` becomes `/users/{id}`, and the
    query string is dropped, so one endpoint is one series whatever the ids. Known paths come from
    `ApiEndpoints` in `enums/app/app.ts`.
 3. **Aggregate per run, in a custom reporter** (`reporters/perf-trends.ts`, registered in
-   `playwright.config.ts`). It reads the annotations in `onTestEnd`, keeps only the final passing
-   attempt (a retry's time includes the failure), and in `onEnd` sends one data point per
+   `playwright.config.ts`). It reads the annotations in `onTestEnd` from passing results only,
+   and in `onEnd` sends one data point per
    endpoint: `median_ms`, `max_ms`, `count`. A run where the site is down sends nothing.
+   Changed while building (2026-12-11): a passing retry counts too. Each attempt times its own
+   calls, so a clean retry is a valid sample; only a failed attempt is dropped, because its
+   timings describe the failure (timeouts). The first plan dropped every retry.
 4. **Push only from scheduled and manual runs.** The reporter is a no-op unless all three Grafana
    values are set, and the workflow passes them only when `github.event_name` is `schedule` or
    `workflow_dispatch` (manual runs need write access; they are how the first push is checked).
@@ -109,8 +116,8 @@ Design rules:
 3. **Time only the action.** The clock starts at the action and stops at the locator; data setup
    and navigation to the starting page stay outside.
 4. **One annotation per sample, written at once:** `type: 'perf'`, the same type as the API
-   timings, with `{ kind: 'action', metric, ms, retry }`. One reporter ships both; `retry` lets it
-   drop retried attempts.
+   timings, with `{ kind: 'action', metric, ms }`. One reporter ships both, and drops samples from
+   failed attempts (it reads the attempt's status, so the sample needs no retry field).
 5. **Visible in reports.** The action runs inside `test.step('<metric> (timed)')`, so it appears
    by name in the HTML report and the trace.
 6. **Repo rules.** `fixtures/perf/perf-fixture.ts`, merged into `fixtures/pom/test-options.ts`

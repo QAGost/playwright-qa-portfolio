@@ -21,9 +21,14 @@ name: Playwright Tests
 #
 # Triggers: every push to main and every pull request; manually from the
 # Actions tab ("Run workflow", any branch; only users with write access);
-# and daily, so the badge shows whether the third-party API still behaves
-# today, not just on the day of the last push. GitHub pauses scheduled runs
-# after 60 days without repository activity.
+# and every 6 hours, so the badge shows whether the third-party API still
+# behaves today, and the timing trend gets about four points a day. GitHub
+# pauses scheduled runs after 60 days without repository activity.
+#
+# Timing trends (plans/perf-trends.md): scheduled and manual runs pass the
+# Grafana values, and the perf-trends reporter pushes one median per
+# endpoint to Grafana Cloud. Pushes and pull requests get empty values, so
+# the reporter stays silent; a rejected push only logs a warning.
 #
 # Other repositories run the same suite through reusable-api-tests.yml, not
 # this file; keep the two files' steps in sync.
@@ -34,9 +39,10 @@ on:
     pull_request:
     workflow_dispatch:
     schedule:
-        # 06:17 UTC daily. Off the hour: less queueing on GitHub's side, and
-        # clear of the site's hourly data wipe if that runs on the hour.
-        - cron: '17 6 * * *'
+        # 00:17, 06:17, 12:17 and 18:17 UTC. Off the hour: less queueing on
+        # GitHub's side, and clear of the site's hourly data wipe if that runs
+        # on the hour.
+        - cron: '17 0,6,12,18 * * *'
 
 # Read-only token: the job checks out code and uploads an artifact, nothing
 # more (artifact upload needs no token scope).
@@ -73,6 +79,10 @@ jobs:
 
             - name: Run Playwright tests (API — see header comment)
               run: npx playwright test --project=api
+              env:
+                  GRAFANA_METRICS_URL: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && vars.GRAFANA_METRICS_URL || '' }}
+                  GRAFANA_METRICS_USER: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && vars.GRAFANA_METRICS_USER || '' }}
+                  GRAFANA_METRICS_TOKEN: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && secrets.GRAFANA_METRICS_TOKEN || '' }}
 
             - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               if: failure()
