@@ -83,7 +83,7 @@ The checkout is a wizard on `/checkout`: cart, sign in, billing address, payment
     1. GIVEN the shopper searches for the product and adds it to the cart
     2. WHEN they go through the cart, sign-in, billing address and payment steps with Cash on Delivery and confirm
     3. THEN the confirmation shows an invoice number, and the account's invoice list shows that number with the cart total
-- Data: `PRODUCT_TO_BUY`, `PAYMENT_METHOD` enum
+- Data: a product in stock at run time (`findProductToBuy()` in `helpers/app/products.ts`), `PaymentMethods` enum
 - Cleanup: none; the invoice is the user's own data and the site wipes it hourly
 - Evidence screenshots: cart, payment success, confirmation, invoice list
 

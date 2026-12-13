@@ -1,7 +1,7 @@
 import { appConfig } from '../../../config/app';
 import { PaymentMethods } from '../../../enums/app/app';
 import { expect, test } from '../../../fixtures/pom/test-options';
-import { PRODUCT_TO_BUY } from '../../../test-data/static/app/search-terms';
+import { findProductToBuy } from '../../../helpers/app/products';
 
 /**
  * Checkout journey (plans/checkout.md). The shopper is the signed-in run
@@ -20,14 +20,24 @@ test.describe('e2e checkout', () => {
             productPage,
             checkoutPage,
             invoicesPage,
+            apiRequest,
         }) => {
+            let productToBuy = '';
             let unitPrice = '';
             let invoiceNumber = '';
 
-            await test.step('GIVEN the signed-in shopper finds the product by search and adds it to the cart', async () => {
+            await test.step('GIVEN a product is in stock (GET /products)', async () => {
+                productToBuy = await findProductToBuy(apiRequest);
+                test.info().annotations.push({
+                    type: 'product',
+                    description: productToBuy,
+                });
+            });
+
+            await test.step('AND the signed-in shopper finds it by search and adds it to the cart', async () => {
                 await homePage.open();
-                await homePage.search(PRODUCT_TO_BUY);
-                await homePage.openProduct(PRODUCT_TO_BUY);
+                await homePage.search(productToBuy);
+                await homePage.openProduct(productToBuy);
                 unitPrice = (await productPage.unitPrice.innerText()).trim();
                 await productPage.addToCart();
                 await expect(productPage.addedToCartToast).toBeVisible();

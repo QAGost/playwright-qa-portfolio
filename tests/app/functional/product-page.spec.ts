@@ -5,19 +5,27 @@ import {
     ProductSchema,
 } from '../../../fixtures/api/schemas/app/productSchema';
 import { expect, test } from '../../../fixtures/pom/test-options';
-import { PRODUCT_TO_BUY } from '../../../test-data/static/app/search-terms';
+import { findProductToBuy } from '../../../helpers/app/products';
 
 /**
  * Product page (plans/product-page.md). Each test reaches the product the way
  * a shopper does, by searching for its name, and starts signed out with an
- * empty cart. Carts are anonymous: nothing to clean up.
+ * empty cart. The product is one that is in stock when the test starts. Carts
+ * are anonymous: nothing to clean up.
  */
 test.describe('functional product page', () => {
-    test.beforeEach(async ({ resetStorageState, homePage }) => {
+    let productToBuy = '';
+
+    test.beforeEach(async ({ resetStorageState, homePage, apiRequest }) => {
+        productToBuy = await findProductToBuy(apiRequest);
+        test.info().annotations.push({
+            type: 'product',
+            description: productToBuy,
+        });
         await resetStorageState();
         await homePage.open();
-        await homePage.search(PRODUCT_TO_BUY);
-        await homePage.openProduct(PRODUCT_TO_BUY);
+        await homePage.search(productToBuy);
+        await homePage.openProduct(productToBuy);
     });
 
     // PP-01
@@ -32,9 +40,7 @@ test.describe('functional product page', () => {
             });
 
             await test.step('THEN the name, price, category, brand and description are shown', async () => {
-                await expect(productPage.productName).toHaveText(
-                    PRODUCT_TO_BUY
-                );
+                await expect(productPage.productName).toHaveText(productToBuy);
                 await expect(productPage.unitPrice).toHaveText(/^\d+\.\d{2}$/);
                 await expect(productPage.category).toHaveText(/\S/);
                 await expect(productPage.brand).toHaveText(/\S/);
@@ -141,7 +147,7 @@ test.describe('functional product page', () => {
                     new RegExp(`${AppRoutes.CHECKOUT}$`)
                 );
                 await expect(checkoutPage.productTitles).toHaveText([
-                    PRODUCT_TO_BUY,
+                    productToBuy,
                 ]);
                 await expect(checkoutPage.lineQuantities).toHaveValue(quantity);
                 await expect(checkoutPage.linePrices).toHaveText(
@@ -217,7 +223,7 @@ test.describe('functional product page', () => {
             await test.step('THEN the cart has one line with the summed quantity', async () => {
                 await appPage.nav.openCart();
                 await expect(checkoutPage.productTitles).toHaveText([
-                    PRODUCT_TO_BUY,
+                    productToBuy,
                 ]);
                 await expect(checkoutPage.lineQuantities).toHaveValue(
                     String(twice)
@@ -248,7 +254,7 @@ test.describe('functional product page', () => {
                 );
                 await appPage.nav.openCart();
                 await expect(checkoutPage.productTitles).toHaveText([
-                    PRODUCT_TO_BUY,
+                    productToBuy,
                 ]);
             });
         }
@@ -259,9 +265,6 @@ test.describe('functional product page', () => {
         'should leave the cart matching the badge after a double-click on Add to cart',
         { tag: '@sanity' },
         async ({ appPage, productPage, checkoutPage }) => {
-            // BUG: the badge counts both clicks but the cart holds one, observed 2026-11-23, see plans/product-page.md PP-06
-            test.fail();
-
             let badge = '';
 
             await test.step('WHEN the shopper double-clicks "Add to cart"', async () => {
@@ -272,6 +275,10 @@ test.describe('functional product page', () => {
 
             await test.step('THEN the cart line holds the quantity the badge shows', async () => {
                 await appPage.nav.openCart();
+                await expect(checkoutPage.lineQuantities).toBeVisible();
+                // BUG: the badge counts both clicks but the cart holds one, observed 2026-11-23, see plans/product-page.md PP-06
+                // Marked here, not at the top, so that only this check may fail.
+                test.fail();
                 await expect(checkoutPage.lineQuantities).toHaveValue(badge);
             });
         }

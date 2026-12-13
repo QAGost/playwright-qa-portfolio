@@ -66,3 +66,16 @@ export const ProductSchema = z.strictObject({
 });
 
 export type Product = zOutput<typeof ProductSchema>;
+
+/** `GET /products` → 200 → the contract's `PaginatedProductResponse`. */
+export const ProductListSchema = z.strictObject({
+    current_page: z.int().optional(),
+    data: z.array(ProductSchema).optional(),
+    from: z.int().optional(),
+    last_page: z.int().optional(),
+    per_page: z.int().optional(),
+    to: z.int().optional(),
+    total: z.int().optional(),
+});
+
+export type ProductList = zOutput<typeof ProductListSchema>;
