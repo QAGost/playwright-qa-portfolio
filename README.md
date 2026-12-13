@@ -18,6 +18,7 @@ Principal QA role.
   and the [test that tracks it](tests/app/functional/product-page.spec.ts) (PP-06).
 - **Quality gates:** [what blocks a merge](#ci-and-quality-gates) here, and the same API suite as a
   required check in another repository ([cross-repo-quality-gate](https://github.com/QAGost/cross-repo-quality-gate)).
+- **AI agents:** [how to run them yourself](#use-the-agents), from a page to reviewed tests.
 - **Performance:** the separate [k6 repository](https://github.com/QAGost/k6-toolshop-load).
 
 A risk-based test suite in **Playwright and TypeScript** for
@@ -227,6 +228,40 @@ bugs, so the failures are version differences, not seeded bugs:
 
 Running the suite there would need per-environment payloads and navigation from the home page, so
 it is parked. Hunting the seeded bugs by hand is the cheaper use of that site.
+
+## Use the agents
+
+Optional: the tests run without any of this. What each agent does, and why they are separate, is in
+[How this was built](#how-this-was-built).
+
+**Set up once**, after the steps in [Run it](#run-it):
+
+1. Install [Claude Code](https://claude.com/claude-code) and sign in; the agents use your own account.
+2. Have `python3` on your PATH. A hook checks every file an agent writes against the project rules,
+   and without Python it blocks the write. On Windows you also need Git Bash.
+3. Install the browser the agents explore with. It is separate from the one the tests use:
+
+    ```bash
+    npm run playwright-cli:install-browsers
+    ```
+
+4. Open Claude Code in the repository folder. It loads the commands, agents and rules by itself.
+
+**Example: from a page to reviewed tests.** Type these in Claude Code, one at a time:
+
+| Step | You type               | You get                                                                                 | Your decision                              |
+| ---- | ---------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------ |
+| 1    | `/page contact`        | A plan in `plans/contact.md`: users, scenarios ranked P1 to P5, likely defects          | Correct the plan and answer its questions  |
+| 2    | `/codetest contact P1` | The P1 tests, then a PASS or FAIL with evidence from a second agent                     | Accept them, or ask for fixes, then commit |
+| 3    | `/heal <failing test>` | Only when a test fails: the cause, and a proposed fix as a diff if the test is at fault | Reply `apply`, or reject it                |
+
+Start with P1 and run `/codetest` again for each further priority. For a finished
+example of a plan and the tests written from it, see [product search](plans/product-search.md) and
+[its spec](tests/app/functional/product-search.spec.ts).
+
+`/issue <finding id>` drafts a bug report for a finding in
+[`docs/manual-verification.md`](docs/manual-verification.md), once its Verified box is ticked. No
+command commits or files anything by itself.
 
 ## CI and quality gates
 
