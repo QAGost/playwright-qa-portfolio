@@ -1,4 +1,4 @@
-import type { Reporter, TestCase, TestResult } from '@playwright/test/reporter';
+import type { Reporter, TestResult } from '@playwright/test/reporter';
 import { perfTrendsConfig } from '../config/util/util';
 import { PerfAnnotations } from '../enums/util/perf';
 import {
@@ -20,7 +20,10 @@ import { aggregateSamples, toLineProtocol } from '../helpers/util/perf-trends';
 export default class PerfTrendsReporter implements Reporter {
     private readonly samples: PerfSample[] = [];
 
-    onTestEnd(_test: TestCase, result: TestResult): void {
+    onTestEnd(
+        _test: unknown,
+        result: Pick<TestResult, 'status' | 'annotations'>
+    ): void {
         if (result.status !== 'passed') return;
         for (const annotation of result.annotations) {
             if (annotation.type !== PerfAnnotations.SAMPLE) continue;

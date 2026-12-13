@@ -18,6 +18,8 @@ export const utilityConfig = {
 export const perfTrendsConfig = {
     /** Influx line-protocol push endpoint — from `process.env.GRAFANA_METRICS_URL` (declared in `env/.env.example`). */
     metricsUrl: process.env.GRAFANA_METRICS_URL ?? '',
-    /** A push that takes longer is abandoned with a warning; the run never waits on Grafana. */
+    /** A push that takes longer is abandoned with a warning, so it delays a run by this much at most. */
     pushTimeoutMs: 10_000,
+    /** Limit for one timed UI action; above the 10 s default, so a slow site is measured, not failed. */
+    actionTimeoutMs: 20_000,
 };

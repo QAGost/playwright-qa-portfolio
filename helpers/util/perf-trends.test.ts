@@ -16,7 +16,7 @@ import {
 
 /*
  * Unit tests of the perf-trends functions (project `unit`: no browser, no
- * network). The reporter's push is checked by the first manual CI run.
+ * network). The reporter itself is covered in `reporters/perf-trends.test.ts`.
  */
 
 const ULID_ID = '01JXABCDEFGHJKMNPQRSTVWXYZ';
@@ -34,6 +34,20 @@ test.describe('endpointTemplate', () => {
         expect(
             endpointTemplate(`${ApiEndpoints.CARTS}/${UUID_ID}/product/7`)
         ).toBe(`${ApiEndpoints.CARTS}/{id}/product/{id}`);
+    });
+
+    test('gives every invalid id the same template', () => {
+        const invalidIds = ['abc', '-1', '01JX', 'not a ulid', 'a\nb', 'A,b=c'];
+        for (const id of invalidIds) {
+            expect(endpointTemplate(`${ApiEndpoints.USERS}/${id}`)).toBe(
+                `${ApiEndpoints.USERS}/{id}`
+            );
+        }
+    });
+
+    test('labels a path missing from ApiEndpoints as other', () => {
+        expect(endpointTemplate('/usersx')).toBe('other');
+        expect(endpointTemplate('/nowhere/7')).toBe('other');
     });
 
     test('drops the origin, the query and the fragment', () => {

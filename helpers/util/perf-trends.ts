@@ -1,3 +1,4 @@
+import { ApiEndpoints } from '../../enums/app/app';
 import {
     PerfAnnotations,
     PerfMeasurements,
@@ -19,9 +20,12 @@ export type PerfPoint = {
 };
 
 const ID_PLACEHOLDER = '{id}';
-const ULID = /^[0-9A-HJKMNP-TV-Z]{26}$/i;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const INTEGER = /^\d+$/;
+const UNKNOWN_ENDPOINT = 'other';
+/** Longest first, so `/users/login` wins over `/users`. */
+const KNOWN_ENDPOINTS = Object.values(ApiEndpoints).sort(
+    (a, b) => b.length - a.length
+);
+const SUB_RESOURCE = /^[a-z][a-z-]*$/;
 const ORIGIN = /^https?:\/\/[^/]+/i;
 const STATUS_CLASS_DIVISOR = 100;
 
@@ -43,21 +47,25 @@ export function perfAnnotation(sample: PerfSample): {
 
 /**
  * Turns a request URL into its endpoint template, so one endpoint is one
- * series whatever the ids: origin and query dropped, id segments replaced.
+ * series whatever the ids, valid or not. The path is matched against
+ * `ApiEndpoints`; what follows the endpoint alternates id, sub-resource, id.
+ * Every label therefore comes from a fixed set, never from test input.
  *
  * @param url - The path or absolute URL the request was sent to.
- * @returns The template, e.g. `/users/{id}` for `/users/01JX...?x=1`.
+ * @returns The template, e.g. `/users/{id}` for `/users/01JX...?x=1`, or
+ * `other` for a path missing from `ApiEndpoints`.
  */
 export function endpointTemplate(url: string): string {
     const path = url.replace(ORIGIN, '').split(/[?#]/)[0];
-    const segments = path
-        .split('/')
-        .map((segment) =>
-            ULID.test(segment) || UUID.test(segment) || INTEGER.test(segment)
-                ? ID_PLACEHOLDER
-                : segment
-        );
-    return segments.join('/') || '/';
+    const endpoint = KNOWN_ENDPOINTS.find(
+        (known) => path === known || path.startsWith(`${known}/`)
+    );
+    if (!endpoint) return UNKNOWN_ENDPOINT;
+    const rest = path.slice(endpoint.length).split('/').filter(Boolean);
+    const template = rest.map((segment, index) =>
+        index % 2 === 1 && SUB_RESOURCE.test(segment) ? segment : ID_PLACEHOLDER
+    );
+    return [endpoint, ...template].join('/');
 }
 
 /**

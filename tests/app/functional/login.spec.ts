@@ -1,4 +1,5 @@
 import type { Locator } from '@playwright/test';
+import { perfTrendsConfig } from '../../../config/util/util';
 import { ApiEndpoints, AppRoutes } from '../../../enums/app/app';
 import { PerfMetrics } from '../../../enums/util/perf';
 import {
@@ -68,7 +69,10 @@ test.describe('functional login', () => {
                 // heading is visible (plans/perf-trends.md). Asserted after.
                 await measure(PerfMetrics.UI_LOGIN, async () => {
                     await appPage.submit();
-                    await appPage.accountHeading.waitFor({ state: 'visible' });
+                    await appPage.accountHeading.waitFor({
+                        state: 'visible',
+                        timeout: perfTrendsConfig.actionTimeoutMs,
+                    });
                 });
             });
 

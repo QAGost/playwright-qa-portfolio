@@ -11,7 +11,8 @@
   Built 2026-12-11 (branch `feat/perf-trends`): API timing, the `measure` fixture with its first
   use in the login spec, the reporter and its unit tests, the 6-hour schedule. Checked locally:
   a fake token is rejected by Grafana with 401, and a local sink received the expected lines.
-  Next: one manual CI run with the real token, then the dashboard (`docs/grafana/`) and README.
+  The first manual CI run with the real token (2026-12-13) pushed 5 series from 16 samples.
+  Next: the dashboard (`docs/grafana/`) and its README link, after a few days of data.
 
 ## Why, and why now
 
@@ -53,8 +54,9 @@ playwright.yml (scheduled and manual runs only)
    `plain-function.ts` directly and is not timed; a real helper fixture would record the
    `durationMs` the function now returns.
 2. **Name endpoints by template, not by URL.** `/users/01JX.../` becomes `/users/{id}`, and the
-   query string is dropped, so one endpoint is one series whatever the ids. Known paths come from
-   `ApiEndpoints` in `enums/app/app.ts`.
+   query string is dropped, so one endpoint is one series whatever the ids. The path is matched
+   against `ApiEndpoints` in `enums/app/app.ts`, so an invalid id in a negative test cannot add a
+   series; a path missing from the enum is labelled `other`.
 3. **Aggregate per run, in a custom reporter** (`reporters/perf-trends.ts`, registered in
    `playwright.config.ts`). It reads the annotations in `onTestEnd` from passing results only,
    and in `onEnd` sends one data point per
@@ -151,6 +153,9 @@ consistent source, to try in this order:
 - **One sample source.** GitHub's runners are in Azure data centres; timings are "as seen from CI",
   network included. That is consistent day to day, which is what a trend needs, but it is the
   backend's share of an action, not what a customer in a browser sees (see "What this is not").
+- **Connection time is included.** Each test opens its own connection, so its first call also pays
+  for the connection setup. Adding or removing tests changes that mix and can shift a line without
+  the site getting slower; check the `count` field before reading a step as a slowdown.
 - **A demo site I do not control.** A slowdown here is a signal to show the pattern, not a finding
   to fix. On a real product the same setup points at staging, and an alert opens a ticket.
 - **Few points.** Four runs a day give about 56 points per endpoint in the retention window:
@@ -208,8 +213,7 @@ follow for the record.
     - +: the free tier covers the volume by two orders of magnitude.
     - +: push is opt-in by configuration, so nothing changes for local runs, PRs or forks.
     - +: decisions A to E taken; endpoint, user id and token in place.
-    - -: the endpoint has only answered 401 without credentials; token and payload acceptance
-      are confirmed by the first manual run.
-- Unknowns: whether the first push is accepted (settled by one manual run); whether Cloudflare
+    - +: token and payload accepted by the first manual run (2026-12-13).
+- Unknowns: whether Cloudflare
   lets Grafana's Synthetic Monitoring probes through (settled by one trial check, and only
   affects when UI timings are pushed).

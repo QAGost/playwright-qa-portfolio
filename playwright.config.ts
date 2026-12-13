@@ -78,12 +78,12 @@ export default defineConfig({
 
     /* Configure projects */
     projects: [
-        /* Unit tests of plain functions under helpers/ - no browser, no network,
-           no setup. Runs in the Lint workflow. */
+        /* Unit tests of helpers/ and reporters/ - no browser, no site, no setup.
+           Runs in the Lint workflow. */
         {
             name: 'unit',
-            testDir: './helpers',
-            testMatch: /.*\.test\.ts$/,
+            testDir: '.',
+            testMatch: /[\\/](helpers|reporters)[\\/].*\.test\.ts$/,
         },
 
         /* API auth setup - mints the access token over HTTP, no browser.
