@@ -3,6 +3,7 @@ import { AppPage } from '../../pages/app/app.page';
 import { CheckoutPage } from '../../pages/app/checkout.page';
 import { HomePage } from '../../pages/app/home.page';
 import { InvoicesPage } from '../../pages/app/invoices.page';
+import { LoginPage } from '../../pages/app/login.page';
 import { ProductPage } from '../../pages/app/product.page';
 
 /**
@@ -10,8 +11,10 @@ import { ProductPage } from '../../pages/app/product.page';
  * Add new page object types here as you create them.
  */
 export type FrameworkFixtures = {
-    /** Main application page object */
+    /** What every page shares: header navigation and the account heading */
     appPage: AppPage;
+    /** Login page: the form, its errors and the login actions */
+    loginPage: LoginPage;
     /** Home page: product search, sort, filters and the product grid */
     homePage: HomePage;
     /** Product detail page */
@@ -32,15 +35,19 @@ export type FrameworkFixtures = {
  * ```ts
  * import { test, expect } from '../fixtures/pom/test-options';
  *
- * test('example test', async ({ appPage }) => {
- *   await appPage.openHomePage();
- *   await expect(appPage.appTitle).toBeVisible();
+ * test('example test', async ({ loginPage }) => {
+ *   await loginPage.open();
+ *   await expect(loginPage.heading).toBeVisible();
  * });
  * ```
  */
 export const test = base.extend<FrameworkFixtures>({
     appPage: async ({ page }, use) => {
         await use(new AppPage(page));
+    },
+
+    loginPage: async ({ page }, use) => {
+        await use(new LoginPage(page));
     },
 
     homePage: async ({ page }, use) => {
