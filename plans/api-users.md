@@ -41,7 +41,7 @@
 setup-api  ── POST /users/register (factory user) ── POST /users/login ──► .auth/app/runUser.json
    │                                                                      .auth/app/apiAccessToken.json
    ▼
-setup-ui   ── UI login with the run user (AppPage.loginAndVerify) ──────► .auth/app/appStorageState.json
+setup-ui   ── UI login with the run user (LoginPage.loginAndVerify) ────► .auth/app/appStorageState.json
    │
    ├──► api       (token loaded per worker, as today)
    └──► chromium  (storage state, as today)
