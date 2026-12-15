@@ -10,6 +10,7 @@ Principal QA role.
 
 **Start here:**
 
+- **One-page map:** the [overview](docs/OVERVIEW.md): what runs when, and where things are.
 - **Test design:** the [checkout plan](plans/checkout.md) or the [login plan](plans/login.md): users,
   workflows and scenarios ranked by impact.
 - **A whole journey:** the [checkout E2E test](tests/app/e2e/checkout.spec.ts) (search, cart, payment,
