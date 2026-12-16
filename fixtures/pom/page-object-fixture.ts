@@ -4,6 +4,7 @@ import { CheckoutPage } from '../../pages/app/checkout.page';
 import { HomePage } from '../../pages/app/home.page';
 import { InvoicesPage } from '../../pages/app/invoices.page';
 import { ProductPage } from '../../pages/app/product.page';
+import { TodoPage } from '../../pages/todomvc/todo.page';
 
 /**
  * Framework fixtures for page objects.
@@ -20,6 +21,8 @@ export type FrameworkFixtures = {
     checkoutPage: CheckoutPage;
     /** The signed-in shopper's invoice list */
     invoicesPage: InvoicesPage;
+    /** TodoMVC demo app: the todo list */
+    todoPage: TodoPage;
     /** Clears cookies, permissions and the app's web storage so the test starts signed out */
     resetStorageState: () => Promise<void>;
 };
@@ -57,6 +60,10 @@ export const test = base.extend<FrameworkFixtures>({
 
     invoicesPage: async ({ page }, use) => {
         await use(new InvoicesPage(page));
+    },
+
+    todoPage: async ({ page }, use) => {
+        await use(new TodoPage(page));
     },
 
     resetStorageState: async ({ context, page }, use) => {
