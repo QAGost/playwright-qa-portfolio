@@ -115,6 +115,17 @@ jobs:
                       --max-turns 40
                       --allowedTools "Read,Grep,Glob,Skill,Bash(npx playwright test:*),Bash(npx playwright show-trace:*)"
 
+            # The report script comes from this workflow's own commit, not
+            # from the branch under triage: that branch may predate the
+            # script, and the code that publishes must be the trusted one.
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              if: always() && steps.triage.outputs.execution_file != ''
+              with:
+                  ref: ${{ github.sha }}
+                  path: .triage-tools
+                  sparse-checkout: .github/scripts
+                  persist-credentials: false
+
             # The report is the agent's final message, read from the action's
             # execution file. It is untrusted text (it quotes test output and
             # the site's responses): it goes into a file, never into a shell
@@ -127,7 +138,7 @@ jobs:
                   GH_TOKEN: ${{ github.token }}
                   REPO: ${{ github.repository }}
               run: |
-                  node .github/scripts/triage-report.mjs "$EXECUTION_FILE" triage-report.md
+                  node .triage-tools/.github/scripts/triage-report.mjs "$EXECUTION_FILE" triage-report.md
                   cat triage-report.md >> "$GITHUB_STEP_SUMMARY"
                   if [ -n "$PR_NUMBER" ]; then
                     gh pr comment "$PR_NUMBER" --repo "$REPO" --body-file triage-report.md
