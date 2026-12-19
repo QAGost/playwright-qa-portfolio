@@ -47,12 +47,13 @@ what is easiest to automate.
 Checked against the app's public issue tracker, github.com/testsmith-io/practice-software-testing,
 open and closed issues. Facts are separated from inferences; only facts go into a bug report.
 
-| Finding                                                | Observed (fact)                                                                       | Inferred, not yet verified                              | Upstream                                                                              | Next step                                                                                            |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Double-click on Login sends two `POST /users/login`    | Yes, live                                                                             | The button is not disabled while the request is pending | Not reported                                                                          | Verify the button state with a delayed (mocked) response, then file as a bug with the lockout impact |
-| Email pasted with spaces                               | Form shows no field error and sends the request; the API rejects a padded email (401) | Whether the form trims before sending                   | Not reported                                                                          | Implement LOGIN-24; report only if it fails                                                          |
-| No return to the originally requested page after login | Yes, live (`/account/favorites` → login → `/account`)                                 |                                                         | Not reported                                                                          | File as an enhancement, not a bug (Open question 8)                                                  |
-| Account lockout                                        | `423 Locked` on the demo account, live                                                |                                                         | By design: issue #843 (closed) locks an account after **3 consecutive failed logins** | Never fail a login on the test account; see LOGIN-19, LOGIN-25                                       |
+| Finding                                                | Observed (fact)                                                                                  | Inferred, not yet verified                              | Upstream                                                                              | Next step                                                                                            |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Double-click on Login sends two `POST /users/login`    | Yes, live                                                                                        | The button is not disabled while the request is pending | Not reported                                                                          | Verify the button state with a delayed (mocked) response, then file as a bug with the lockout impact |
+| Sign-out leaves the access token valid                 | Yes, live 2026-12-19: no `/users/logout` call; the old token still gets 200 from `GET /users/me` | Valid until the token expires (5 min `exp`)             | Not reported (searched 2026-12-19)                                                    | LOGIN-27 (`test.fail()`); draft with `/issue`                                                        |
+| Email pasted with spaces                               | Form shows no field error and sends the request; the API rejects a padded email (401)            | Whether the form trims before sending                   | Not reported                                                                          | Implement LOGIN-24; report only if it fails                                                          |
+| No return to the originally requested page after login | Yes, live (`/account/favorites` → login → `/account`)                                            |                                                         | Not reported                                                                          | File as an enhancement, not a bug (Open question 8)                                                  |
+| Account lockout                                        | `423 Locked` on the demo account, live                                                           |                                                         | By design: issue #843 (closed) locks an account after **3 consecutive failed logins** | Never fail a login on the test account; see LOGIN-19, LOGIN-25                                       |
 
 **Why the double-click matters:** with the 3-attempt lockout, one double-click with a mistyped
 password uses up two of the three attempts. That user impact, not test flakiness, is the
@@ -134,8 +135,8 @@ from LOGIN-18.
 | LOGIN-19     | P2       | `@sanity`     | Customer who mistyped the email corrects it and gets in                       | none                  | new                            |
 | LOGIN-04     | P2       | `@sanity`     | Customer who submits too early sees what is missing                           | none                  | implemented                    |
 | LOGIN-05     | P2       | `@sanity`     | Customer signs out                                                            | none                  | implemented                    |
-| LOGIN-20     | P2       | `@sanity`     | After sign-out, Back does not reopen the account (shared computer)            | none                  | new                            |
-| LOGIN-21     | P2       | `@sanity`     | Signed-out visitor opening an account page is sent to login                   | none                  | new                            |
+| LOGIN-20     | P2       | `@sanity`     | After sign-out, Back does not reopen the account (shared computer)            | none                  | implemented                    |
+| LOGIN-21     | P2       | `@sanity`     | Signed-out visitor opening an account page is sent to login                   | none                  | implemented                    |
 | LOGIN-22     | P3       | `@regression` | Keyboard-only customer signs in (Tab order, Enter submits); replaces LOGIN-08 | none                  | new                            |
 | LOGIN-23     | P3       | `@regression` | Customer who types the email in capitals gets in                              | none                  | new                            |
 | LOGIN-24     | P3       | `@regression` | Email pasted with spaces around it is sent trimmed                            | none                  | new                            |
@@ -145,6 +146,7 @@ from LOGIN-18.
 | LOGIN-10     | P3       | `@regression` | Forgetful customer follows "Forgot your Password?"                            | none                  | planned                        |
 | LOGIN-25     | P4       | `@regression` | Impatient double-click sends one login request                                | none                  | new, likely defect             |
 | LOGIN-26     | P4       | `@regression` | After being sent to login from an account page, customer returns there        | none                  | new, blocked (Open question 8) |
+| LOGIN-27     | P2       | `@sanity`     | Signing out ends the session on the server, not only in the browser           | none                  | known defect                   |
 | LOGIN-11     | P4       | `@regression` | Password length boundary: 3 accepted, 2 rejected                              | none                  | planned                        |
 | LOGIN-12     | P4       | `@regression` | Show/hide button reveals and hides the password                               | none                  | planned                        |
 | LOGIN-13     | P4       | `@regression` | Signed-in user opening the login page is not redirected                       | none                  | planned                        |
@@ -470,7 +472,8 @@ Unless stated otherwise, every scenario starts signed out: `resetStorageState()`
 - Expected: after `page.goBack()`: URL ends with `AppRoutes.LOGIN`; `LoginPage.heading` visible;
   `AccountPage.heading` hidden; `nav.signInLink` visible. (Observed live: Back briefly targets
   `/account`, then the app redirects to `/auth/login`.)
-- Data: `APP_EMAIL`, `APP_PASSWORD`.
+- Data: the `freshUser` fixture (a new account per test, so the shared run user is never signed
+  out); spec `tests/app/functional/login-session.creates-accounts.spec.ts`.
 - Cleanup: none: only the test's own session is signed out.
 - Visual: none.
 - Evidence screenshots: after Back.
@@ -483,7 +486,8 @@ Unless stated otherwise, every scenario starts signed out: `resetStorageState()`
     2. WHEN they open `/account` directly
     3. THEN they are sent to the login page and no account content is shown
 - Expected: URL ends with `AppRoutes.LOGIN`; `LoginPage.heading` visible; `AccountPage.heading` hidden.
-  (Observed live for `/account` and `/account/favorites`.)
+  (Observed live for `/account` and `/account/favorites`; on 2026-12-19 also
+  `/account/invoices` and `/account/profile`. The spec loops over all four.)
 - Data: none.
 - Cleanup: none: read-only.
 - Visual: none.
@@ -561,6 +565,21 @@ Unless stated otherwise, every scenario starts signed out: `resetStorageState()`
   parameter in the URL); after signing in, the customer lands on `/account`, not Favorites.
 - If it is a requirement: expected URL after login ends with the Favorites route. If not: drop
   this scenario and record the behaviour under Out of scope.
+
+### LOGIN-27: Signing out ends the session on the server (P2, `@sanity`, known defect)
+
+- Preconditions: signed out at the start; a `freshUser` signs in with its own session.
+- Steps (Given / When / Then):
+    1. GIVEN the customer signed in and the app stored their token (localStorage `auth-token`)
+    2. WHEN they sign out from the user menu
+    3. THEN `GET /users/me` with the old token answers 401 (OWASP: logout ends the session)
+- Observed live 2026-12-19: the UI only removes the token from localStorage and sends no
+  `/users/logout` request; the old token still gets 200 until it expires (5 minutes). The API
+  can end a session: calling `GET /users/logout` with a token makes it return 401 afterwards.
+- Marker: `test.fail()` before the 401 check, with a `// BUG:` line; remove it once the app
+  calls `/users/logout` on sign-out.
+- Data: the `freshUser` fixture. Cleanup: none.
+- Checklist: `docs/manual-verification.md` A13 (to verify by hand before `/issue`).
 
 ## Code this plan will need
 

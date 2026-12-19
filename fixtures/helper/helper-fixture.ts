@@ -1,7 +1,11 @@
-import { test as base } from '@playwright/test';
+import { test as base, expect } from '@playwright/test';
 import { z } from 'zod/v4';
 import type { output as zOutput } from 'zod/v4';
+import { ApiEndpoints } from '../../enums/app/app';
+import { generateRegistration } from '../../test-data/factories/app/user.factory';
 import { apiRequest } from '../api/plain-function';
+import { CurrentUserSchema } from '../api/schemas/app/currentUserSchema';
+import { RunUser, RunUserSchema } from '../api/schemas/app/registerSchema';
 
 /**
  * Helper fixtures for important, recurring API-driven setup and teardown.
@@ -81,6 +85,13 @@ export type HelperFixtures = {
      * Replace this example with your actual setup/teardown operations.
      */
     createdResource: ResourceResponse;
+    /**
+     * A new customer account registered for this test alone, for tests that
+     * fail a login on purpose or end a session, so the shared run user is
+     * never locked out or signed out. A spec that uses it is named
+     * `*.creates-accounts.spec.ts`.
+     */
+    freshUser: RunUser;
 };
 
 // ==================== Fixtures ====================
@@ -123,5 +134,41 @@ export const test = base.extend<HelperFixtures>({
             baseUrl: process.env.API_URL,
             headers: process.env.ACCESS_TOKEN,
         });
+    },
+
+    /**
+     * Registers a new, clearly labelled test customer ("PW Autotest",
+     * pw-autotest-*@example.com) through `POST /users/register` and hands its
+     * credentials to the test.
+     *
+     * No teardown: a customer cannot delete its own account (403, API-00 in
+     * plans/api-users.md), and the public site removes all user data every
+     * hour, as for `users-register.creates-accounts.spec.ts`.
+     *
+     * @param {APIRequestContext} request - Playwright request context (injected automatically).
+     * @param {function} use - Playwright fixture lifecycle callback.
+     */
+    freshUser: async ({ request }, use) => {
+        const registration = generateRegistration();
+        const { status, body } = await apiRequest({
+            request,
+            method: 'POST',
+            url: ApiEndpoints.REGISTER,
+            baseUrl: process.env.API_URL,
+            body: registration,
+        });
+
+        expect(status).toBe(201);
+        const createdUser = CurrentUserSchema.parse(body);
+        expect(createdUser.email).toBe(registration.email);
+
+        await use(
+            RunUserSchema.parse({
+                email: registration.email,
+                password: registration.password,
+                first_name: registration.first_name,
+                last_name: registration.last_name,
+            })
+        );
     },
 });
