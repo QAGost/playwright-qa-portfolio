@@ -51,7 +51,7 @@ test.describe('e2e checkout', () => {
                 });
             });
 
-            await test.step('WHEN they go through sign-in, billing address and payment, and confirm', async () => {
+            await test.step('WHEN they pass the checkout’s sign-in stage (already signed in), billing address and payment, and confirm', async () => {
                 await checkoutPage.proceedButton.click();
                 await expect(checkoutPage.alreadyLoggedInNotice).toBeVisible();
                 await checkoutPage.proceedButton.click();
