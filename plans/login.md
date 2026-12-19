@@ -433,7 +433,7 @@ Unless stated otherwise, every scenario starts signed out: `resetStorageState()`
     1. GIVEN the customer is on `/account`
     2. WHEN they reload the page, and when they open `/account` in a new tab of the same context
     3. THEN both times the "My account" heading and the user menu are visible
-- Expected: `accountHeading` and `nav.userMenu` visible after `page.reload()` and in
+- Expected: `AccountPage.heading` and `nav.userMenu` visible after `page.reload()` and in
   `context.newPage()`; URL ends with `AppRoutes.ACCOUNT` both times.
 - Data: storage state.
 - Cleanup: none: read-only; the new tab is closed.
@@ -468,7 +468,7 @@ Unless stated otherwise, every scenario starts signed out: `resetStorageState()`
     2. WHEN they press the browser Back button
     3. THEN they see the login page, not the account page
 - Expected: after `page.goBack()`: URL ends with `AppRoutes.LOGIN`; `LoginPage.heading` visible;
-  `accountHeading` hidden; `nav.signInLink` visible. (Observed live: Back briefly targets
+  `AccountPage.heading` hidden; `nav.signInLink` visible. (Observed live: Back briefly targets
   `/account`, then the app redirects to `/auth/login`.)
 - Data: `APP_EMAIL`, `APP_PASSWORD`.
 - Cleanup: none: only the test's own session is signed out.
@@ -482,7 +482,7 @@ Unless stated otherwise, every scenario starts signed out: `resetStorageState()`
     1. GIVEN the visitor is signed out
     2. WHEN they open `/account` directly
     3. THEN they are sent to the login page and no account content is shown
-- Expected: URL ends with `AppRoutes.LOGIN`; `LoginPage.heading` visible; `accountHeading` hidden.
+- Expected: URL ends with `AppRoutes.LOGIN`; `LoginPage.heading` visible; `AccountPage.heading` hidden.
   (Observed live for `/account` and `/account/favorites`.)
 - Data: none.
 - Cleanup: none: read-only.
@@ -567,10 +567,10 @@ Unless stated otherwise, every scenario starts signed out: `resetStorageState()`
 - Page object / component: login locators live in `pages/app/login.page.ts` (`LoginPage`). New
   members: `passwordLengthError`, `loginForm`, `loginErrorAlert`, `googleSignInButton`,
   `registerLink`, `forgotPasswordLink`, `passwordToggle` (approved scoped CSS), plus actions
-  such as `submitWithEnter` and `togglePasswordVisibility`. New `pages/app/account.page.ts`
-  (`AccountPage`: heading, `openAccountPage()`) takes over `accountHeading` (Open question 5).
+  such as `submitWithEnter` and `togglePasswordVisibility`. `pages/app/account.page.ts`
+  (`AccountPage`: `heading`, `open()`) holds the account heading (Open question 5).
   `NavigationComponent` already has the sign-in, user-menu and sign-out locators.
-- Fixture registration: exists (`loginPage`, `appPage`, `resetStorageState`); add `accountPage`.
+- Fixture registration: exists (`loginPage`, `accountPage`, `nav`, `resetStorageState`).
 - Enums (`enums/app/app.ts`): `Messages.PASSWORD_LENGTH_INVALID = 'Password length is invalid'`;
   `AppRoutes.REGISTER = '/auth/register'`; `AppRoutes.FORGOT_PASSWORD = '/auth/forgot-password'`;
   `AppRoutes.ACCOUNT = '/account'`.
@@ -617,7 +617,9 @@ Unless stated otherwise, every scenario starts signed out: `resetStorageState()`
    `missing@domain` + `short`, expecting the server error. I didn't re-check that case or loop
    the full `INVALID_EMAILS` set. Should LOGIN-06 loop all of `INVALID_EMAILS` (each value
    verified live during /codetest), or stay with the observed value?
-5. ~~Page-object layout.~~ **Revised 2026-12-15:** the login form moved to its own
+5. ~~Page-object layout.~~ **Revised 2026-12-19:** `AppPage` is gone. The header is the `nav`
+   fixture (`NavigationComponent`) and the account heading is `AccountPage.heading`
+   (`pages/app/account.page.ts`), as planned on 2026-11-22. **Revised 2026-12-15:** the login form moved to its own
    `LoginPage` (`pages/app/login.page.ts`), so each page has one page object and `AppPage`
    holds only what every page shares. Earlier decision (2026-11-22): login locators stay in
    `AppPage`; a new

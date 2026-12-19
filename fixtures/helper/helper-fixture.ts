@@ -43,10 +43,10 @@ import { apiRequest } from '../api/plain-function';
  * ```ts
  * import { expect, test } from '../../../fixtures/pom/test-options';
  *
- * test('should display created resource', async ({ createdResource, appPage }) => {
+ * test('should display created resource', async ({ createdResource, resourcePage }) => {
  *     // createdResource was set up before this test runs
- *     await appPage.navigateToResource(createdResource.id);
- *     await expect(appPage.resourceName).toHaveText(createdResource.name);
+ *     await resourcePage.navigateToResource(createdResource.id);
+ *     await expect(resourcePage.resourceName).toHaveText(createdResource.name);
  *     // createdResource is torn down automatically after this test
  * });
  * ```

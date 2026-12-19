@@ -15,7 +15,7 @@ test.describe('e2e checkout', () => {
         { tag: '@e2e' },
         async ({
             page,
-            appPage,
+            nav,
             homePage,
             productPage,
             checkoutPage,
@@ -41,7 +41,7 @@ test.describe('e2e checkout', () => {
                 unitPrice = (await productPage.unitPrice.innerText()).trim();
                 await productPage.addToCart();
                 await expect(productPage.addedToCartToast).toBeVisible();
-                await appPage.nav.openCart();
+                await nav.openCart();
                 await expect(checkoutPage.cartTotal).toHaveText(
                     checkoutPage.priceText(unitPrice)
                 );

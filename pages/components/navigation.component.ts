@@ -10,7 +10,7 @@ import { Locator, Page } from '@playwright/test';
  * @example
  * ```ts
  * // Usage in a Page Object
- * export class AppPage {
+ * export class LoginPage {
  *     readonly nav: NavigationComponent;
  *
  *     constructor(private readonly page: Page) {
@@ -18,8 +18,8 @@ import { Locator, Page } from '@playwright/test';
  *     }
  * }
  *
- * // In tests
- * await appPage.nav.clickHome();
+ * // In tests, through the `nav` fixture
+ * await nav.clickHome();
  * ```
  */
 export class NavigationComponent {

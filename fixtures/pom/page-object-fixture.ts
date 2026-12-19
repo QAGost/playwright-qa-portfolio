@@ -1,20 +1,23 @@
 import { test as base } from '@playwright/test';
-import { AppPage } from '../../pages/app/app.page';
+import { AccountPage } from '../../pages/app/account.page';
 import { CheckoutPage } from '../../pages/app/checkout.page';
 import { HomePage } from '../../pages/app/home.page';
 import { InvoicesPage } from '../../pages/app/invoices.page';
 import { LoginPage } from '../../pages/app/login.page';
 import { ProductPage } from '../../pages/app/product.page';
+import { NavigationComponent } from '../../pages/components/navigation.component';
 
 /**
  * Framework fixtures for page objects.
  * Add new page object types here as you create them.
  */
 export type FrameworkFixtures = {
-    /** What every page shares: header navigation and the account heading */
-    appPage: AppPage;
+    /** Header navigation on every page: menu, cart badge, user menu */
+    nav: NavigationComponent;
     /** Login page: the form, its errors and the login actions */
     loginPage: LoginPage;
+    /** The signed-in shopper's account page, where a login lands */
+    accountPage: AccountPage;
     /** Home page: product search, sort, filters and the product grid */
     homePage: HomePage;
     /** Product detail page */
@@ -42,12 +45,16 @@ export type FrameworkFixtures = {
  * ```
  */
 export const test = base.extend<FrameworkFixtures>({
-    appPage: async ({ page }, use) => {
-        await use(new AppPage(page));
+    nav: async ({ page }, use) => {
+        await use(new NavigationComponent(page));
     },
 
     loginPage: async ({ page }, use) => {
         await use(new LoginPage(page));
+    },
+
+    accountPage: async ({ page }, use) => {
+        await use(new AccountPage(page));
     },
 
     homePage: async ({ page }, use) => {

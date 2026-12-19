@@ -62,7 +62,7 @@ test.describe('functional login', () => {
     test(
         'should login successfully with valid credentials',
         { tag: '@smoke' },
-        async ({ page, loginPage, appPage, apiRequest, measure }) => {
+        async ({ page, loginPage, accountPage, nav, apiRequest, measure }) => {
             await test.step('WHEN user enters valid credentials', async () => {
                 const runUser = getRunUser();
                 await loginPage.fillCredentials(
@@ -73,7 +73,7 @@ test.describe('functional login', () => {
                 // heading is visible (plans/perf-trends.md). Asserted after.
                 await measure(PerfMetrics.UI_LOGIN, async () => {
                     await loginPage.submit();
-                    await appPage.accountHeading.waitFor({
+                    await accountPage.heading.waitFor({
                         state: 'visible',
                         timeout: perfTrendsConfig.actionTimeoutMs,
                     });
@@ -84,9 +84,9 @@ test.describe('functional login', () => {
                 await expect(page).toHaveURL(
                     `${process.env.APP_URL!}${AppRoutes.ACCOUNT}`
                 );
-                await expect(appPage.accountHeading).toBeVisible();
-                await expect(appPage.nav.userMenu).toBeVisible();
-                await expect(appPage.nav.signInLink).toBeHidden();
+                await expect(accountPage.heading).toBeVisible();
+                await expect(nav.userMenu).toBeVisible();
+                await expect(nav.signInLink).toBeHidden();
                 await test.info().attach('after login', {
                     body: await page.screenshot(),
                     contentType: 'image/png',
@@ -105,7 +105,7 @@ test.describe('functional login', () => {
                 expect(CurrentUserSchema.parse(body)).toBeTruthy();
 
                 const { first_name, last_name } = CurrentUserSchema.parse(body);
-                await expect(appPage.nav.userMenu).toHaveText(
+                await expect(nav.userMenu).toHaveText(
                     `${first_name ?? ''} ${last_name ?? ''}`
                 );
             });
@@ -115,7 +115,7 @@ test.describe('functional login', () => {
     test(
         'should login when the email has a leading space',
         { tag: '@smoke' },
-        async ({ page, loginPage, appPage }) => {
+        async ({ page, loginPage, accountPage }) => {
             await test.step('WHEN user enters the email with a leading space', async () => {
                 const runUser = getRunUser();
                 await loginPage.login(' ' + runUser.email, runUser.password);
@@ -125,7 +125,7 @@ test.describe('functional login', () => {
                 await expect(page).toHaveURL(
                     `${process.env.APP_URL!}${AppRoutes.ACCOUNT}`
                 );
-                await expect(appPage.accountHeading).toBeVisible();
+                await expect(accountPage.heading).toBeVisible();
             });
         }
     );
@@ -133,7 +133,7 @@ test.describe('functional login', () => {
     test(
         'should show the login error for wrong credentials',
         { tag: '@sanity' },
-        async ({ page, loginPage, appPage }) => {
+        async ({ page, loginPage, nav }) => {
             const { email, password } = generateLoginCredentials();
 
             await test.step('WHEN user logs in with an email that has no account', async () => {
@@ -149,7 +149,7 @@ test.describe('functional login', () => {
                 await expect(page).toHaveURL(
                     `${process.env.APP_URL!}${AppRoutes.LOGIN}`
                 );
-                await expect(appPage.nav.signInLink).toBeVisible();
+                await expect(nav.signInLink).toBeVisible();
                 await test.info().attach('login error shown', {
                     body: await page.screenshot(),
                     contentType: 'image/png',
@@ -195,7 +195,7 @@ test.describe('functional login', () => {
     test(
         'should return to the login page after signing out',
         { tag: '@sanity' },
-        async ({ page, loginPage, appPage }) => {
+        async ({ page, loginPage, nav }) => {
             await test.step('GIVEN the user has logged in with a session of their own', async () => {
                 await loginPage.loginAndVerify(
                     process.env.APP_EMAIL!,
@@ -204,15 +204,15 @@ test.describe('functional login', () => {
             });
 
             await test.step('WHEN the user signs out from the user menu', async () => {
-                await appPage.nav.signOut();
+                await nav.signOut();
             });
 
             await test.step('THEN the login page is shown and the nav offers Sign in again', async () => {
                 await expect(page).toHaveURL(
                     `${process.env.APP_URL!}${AppRoutes.LOGIN}`
                 );
-                await expect(appPage.nav.signInLink).toBeVisible();
-                await expect(appPage.nav.userMenu).toBeHidden();
+                await expect(nav.signInLink).toBeVisible();
+                await expect(nav.userMenu).toBeHidden();
                 await test.info().attach('after sign out', {
                     body: await page.screenshot(),
                     contentType: 'image/png',

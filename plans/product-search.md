@@ -247,7 +247,7 @@ site's data resets, so tests identify products by **name**, never by id.
   no-results message, sort, category checkboxes, product names, prices, cards; actions
   `openHomePage()`, `search(term)`, `searchWithEnter(term)`, `resetSearch()`,
   `sortBy(option)`, `openProduct(name)`, and a wait on `search_completed`), registered as a
-  fixture. `AppPage.openHomePage()` exists; it moves or delegates to `HomePage`.
+  fixture. `AppPage.openHomePage()` existed then; it was removed in favour of `HomePage.open()`.
 - Enums: `AppRoutes.HOME = '/'`, `AppRoutes.PRODUCT = '/product'`;
   `Messages.NO_PRODUCTS_FOUND = 'There are no products found.'`; sort option labels.
 - The count message "`<n>` products found for '`<term>`'" is a template: a small function in
