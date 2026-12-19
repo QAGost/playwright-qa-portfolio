@@ -289,6 +289,12 @@ Not gates, on purpose:
 - **A scheduled run every 6 hours** shows whether the third-party API still behaves, without waiting
   for a push. It also sends the response time of each API call to Grafana, as a trend and never as a
   pass or fail ([plan](plans/perf-trends.md)).
+- **Auto-triage** ([`auto-triage.yml`](.github/workflows/auto-triage.yml)) starts when the API tests
+  fail. Claude runs the `test-healer` agent on the failing tests and classifies each one: test
+  defect, value drift, contract drift, app defect or environment (outage, hourly data wipe, flaky).
+  The result goes to the run summary and, on a pull request, a comment. It changes nothing: a fix is
+  applied by a person with `/heal`, and an issue is opened by hand with `/issue`, so environment
+  noise never becomes a ticket.
 
 The trade-off of the API gate: it depends on a third-party demo API, so an outage of that API also
 blocks merges until it recovers. For a suite this fast, re-running the check is cheaper than letting
