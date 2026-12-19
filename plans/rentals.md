@@ -428,8 +428,9 @@ reviewer on 2026-12-19. Revisit them if the app's source (Q6) says otherwise.
 
 4. Q4: Which money format is intended for the rental total (`$1535.00` vs the cart's
    `$3,412.50`)?
-5. Q5: Are the product ids stable across the demo's database resets? The plan avoids
-   hardcoding them by reading the API response.
+5. Q5 (answered 2026-12-19): the demo database resets every hour, so treat product ids as
+   unstable, as `plans/product-search.md` does. Tests read names, ids and rates from the API
+   response or find a rental by its name; none is hardcoded.
 6. Q6: `APP_SOURCE_DIR` is not set, so no business rule was checked against the source; set it
    to confirm A1 and A2.
 
@@ -445,4 +446,4 @@ reviewer on 2026-12-19. Revisit them if the app's source (Q6) says otherwise.
     - -: empty and error states seen only with mocked responses.
     - -: the card container has no role or name, so some locators fall back to test ids built
       from dynamic ids.
-- Unknowns: Q4 to Q6 above; A1 to A3 are assumptions, not confirmed rules.
+- Unknowns: Q4 and Q6 above; A1 to A3 are assumptions, not confirmed rules.
