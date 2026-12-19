@@ -22,7 +22,7 @@ description: Use first on every non-trivial task (adding tests, page objects, fa
     | Intent                             | First skill             |
     | ---------------------------------- | ----------------------- |
     | Endpoint tests                     | `api-testing`           |
-    | Page object, component             | `page-objects`          |
+    | UI test, page object, component    | `playwright-cli`        |
     | Prompt template, "how do I add Y?" | `common-tasks`          |
     | Failing or flaky test              | `debugging`             |
     | Enum member or static value change | `refactor-values`       |
