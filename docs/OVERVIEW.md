@@ -26,16 +26,17 @@ AI agents can do steps 1 and 2 and help when a test fails. A person approves eac
 
 ## What runs, and when
 
-| What                   | What it checks                                                        | When                                       | Blocks a merge?                     |
-| ---------------------- | --------------------------------------------------------------------- | ------------------------------------------ | ----------------------------------- |
-| **Lint**               | Code rules, types, formatting, unit tests                             | Pull requests, `main`                      | Yes                                 |
-| **Security**           | Leaked secrets, vulnerable packages, unsafe code                      | Pull requests, `main`, weekly              | Yes                                 |
-| **Playwright Tests**   | The API tests; scheduled and manual runs also send timings to Grafana | Pull requests, `main`, every 6 hours       | Yes                                 |
-| **Reusable API Tests** | The same API tests, for other repositories                            | When another repository calls it           | Yes, in the [demo repository][gate] |
-| **Azure pipeline**     | The same API tests, with results in Azure DevOps                      | Pull requests, `main`, daily               | No                                  |
-| **Skill Lint**         | The rule files the AI agents follow                                   | When those files or version numbers change | No                                  |
-| **Scorecard**          | Supply-chain security score, shown as a badge                         | `main`, weekly                             | No                                  |
-| **UI tests**           | Login, search, product page, checkout                                 | Locally, by hand                           | No                                  |
+| What                   | What it checks                                                          | When                                       | Blocks a merge?                     |
+| ---------------------- | ----------------------------------------------------------------------- | ------------------------------------------ | ----------------------------------- |
+| **Lint**               | Code rules, types, formatting, unit tests                               | Pull requests, `main`                      | Yes                                 |
+| **Security**           | Leaked secrets, vulnerable packages, unsafe code                        | Pull requests, `main`, weekly              | Yes                                 |
+| **Playwright Tests**   | The API tests; scheduled and manual runs also send timings to Grafana   | Pull requests, `main`, every 6 hours       | Yes                                 |
+| **Reusable API Tests** | The same API tests, for other repositories                              | When another repository calls it           | Yes, in the [demo repository][gate] |
+| **Azure pipeline**     | The same API tests, with results in Azure DevOps                        | Pull requests, `main`, daily               | No                                  |
+| **Auto-triage**        | When the API tests fail, an AI agent says why: test, app or environment | After a failed Playwright Tests run        | No                                  |
+| **Skill Lint**         | The rule files the AI agents follow                                     | When those files or version numbers change | No                                  |
+| **Scorecard**          | Supply-chain security score, shown as a badge                           | `main`, weekly                             | No                                  |
+| **UI tests**           | Login, search, product page, checkout                                   | Locally, by hand                           | No                                  |
 
 **Reusable API Tests shows no runs here, and that is normal.** GitHub lists them under the repository
 that made the call: see [cross-repo-quality-gate][gate].
