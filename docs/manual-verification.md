@@ -16,18 +16,20 @@ site deletes all users every hour).
 
 ## A. Likely defects (verify these first)
 
-| #   | Finding                                                     | Plan                             | Verified               | Severity |
-| --- | ----------------------------------------------------------- | -------------------------------- | ---------------------- | -------- |
-| A1  | Double-click on Add to cart: badge says 2, cart holds 1     | product-page PP-06; bug-reports/ | [x] you and Claude     | Medium   |
-| A2  | Double-click on Login sends two login requests              | login; docs/bug-reports/         | [x] you and Claude     | Low      |
-| A3  | Sorting search results changes which products are listed    | product-search PS-08             | [x] you, Network tab   | Low      |
-| A4  | Back from a product page loses the search                   | product-search PS-07             | [ ]                    | Low      |
-| A5  | Unknown product id shows a blank page (and a 500 behind it) | product-page PP-08               | [ ]                    | Low      |
-| A6  | A token issued before an account lock still works           | api-users API-18                 | [x] Claude, 2026-11-23 | Medium   |
-| A7  | Any customer can search all users' personal data            | api-security SEC-02              | [ ]                    | High     |
-| A8  | A customer can read another customer's favourite by id      | api-security SEC-07              | [ ]                    | Low      |
-| A9  | API lacks HSTS and `nosniff`; discloses the server version  | api-security SEC-17              | [ ]                    | Low      |
-| A10 | Catalog writes are accepted without a token                 | api-security SEC-09              | [ ]                    | Medium   |
+| #   | Finding                                                     | Plan                                                 | Verified               | Severity |
+| --- | ----------------------------------------------------------- | ---------------------------------------------------- | ---------------------- | -------- |
+| A1  | Double-click on Add to cart: badge says 2, cart holds 1     | product-page PP-06; bug-reports/cart-double-click.md | [x] you and Claude     | Medium   |
+| A2  | Double-click on Login sends two login requests              | login; docs/bug-reports/                             | [x] you and Claude     | Low      |
+| A3  | Sorting search results changes which products are listed    | product-search PS-08                                 | [x] you, Network tab   | Low      |
+| A4  | Back from a product page loses the search                   | product-search PS-07                                 | [ ]                    | Low      |
+| A5  | Unknown product id shows a blank page (and a 500 behind it) | product-page PP-08                                   | [ ]                    | Low      |
+| A6  | A token issued before an account lock still works           | api-users API-18                                     | [x] Claude, 2026-11-23 | Medium   |
+| A7  | Any customer can search all users' personal data            | api-security SEC-02                                  | [ ]                    | High     |
+| A8  | A customer can read another customer's favourite by id      | api-security SEC-07                                  | [ ]                    | Low      |
+| A9  | API lacks HSTS and `nosniff`; discloses the server version  | api-security SEC-17                                  | [ ]                    | Low      |
+| A10 | Catalog writes are accepted without a token                 | api-security SEC-09                                  | [ ]                    | Medium   |
+| A11 | The cart accepts more rental hours than the product page    | rentals RE-09                                        | [ ]                    | Low      |
+| A12 | A rental card takes keyboard focus but Enter does nothing   | rentals RE-05                                        | [ ]                    | Low      |
 
 ### A1. Double-click on Add to cart: badge 2, cart holds 1
 
@@ -219,6 +221,30 @@ or changed. **Never** send a valid body without a token.
   `DELETE`), so this may be deliberate on a practice site. Judge whether it is a defect, a
   documented design choice, or both.
 
+### A11. The cart accepts more rental hours than the product page
+
+1. Open `https://practicesoftwaretesting.com/rentals` in a fresh tab and click **Excavator**.
+2. The **Duration** slider goes from 1 to 10 hours. Drag it to 3 and press **Add to cart**.
+3. Open the cart (header link). The line reads "Item for rent, price per hour", quantity 3.
+4. Type `25` in the quantity box and click outside it.
+
+- Expected (assumption A1 in `plans/rentals.md`): the cart refuses more than 10 hours, the
+  slider's maximum.
+- Seen by the planner 2026-12-19: toast "Product quantity updated.", quantity 25, line and cart
+  total **$3,412.50** (25 x $136.50).
+- Note what the cart allows above 10 (section C says the quantity box caps at 99).
+
+### A12. A rental card takes keyboard focus but Enter does nothing
+
+1. Open `https://practicesoftwaretesting.com/rentals`, click once on empty space next to the
+   "Rentals" heading.
+2. Press **Tab** until the first rental card shows a focus outline.
+3. Press **Enter**, then **Space**.
+
+- Expected: the focused card opens its product page, as a mouse click does.
+- Seen by the planner 2026-12-19: the card is focused (outline drawn) but neither key does
+  anything; the address stays `/rentals`.
+
 ## B. Gaps and observations (judgement calls)
 
 | #   | Finding                                                             | Plan             | Verified |
@@ -236,6 +262,9 @@ or changed. **Never** send a valid body without a token.
 | B11 | Register form needs house number and state; the API says optional   | login, api-users | [ ]      |
 | B12 | Accessibility names: "X", "ngx-slider", unnamed delete-favourite    | both             | [ ]      |
 | B13 | `DELETE /favorites/<id>` answers 204 for any id                     | api-security     | [ ]      |
+| B14 | Rentals page goes blank, with no message, when the API fails        | rentals RE-11    | [ ]      |
+| B15 | Rental cards are not links: no "Open in new tab"                    | rentals RE-12    | [ ]      |
+| B16 | Rentals page with no rentals shows only the heading, no message     | rentals RE-10    | [ ]      |
 
 ### B1 and B2. Hidden expensive products, slider mismatch
 
@@ -312,6 +341,40 @@ With a throwaway token ("Getting a token" above):
 - Seen 2026-11-26: **204** for an id that does not exist, and 204 for another user's favourite
   (which is not deleted). The contract lists 404. A client can't tell whether anything was
   deleted.
+
+### B14. Rentals page blank when the API fails
+
+1. Open `https://practicesoftwaretesting.com/rentals` with DevTools on the **Network** tab.
+2. Find the request to `api.practicesoftwaretesting.com/products` that loads the rentals,
+   right-click it and choose **Block request URL**.
+3. Reload (F5).
+
+- Expected (my assessment): a message such as "Rentals could not be loaded", not an empty page.
+- Seen by the planner 2026-12-19 (with a mocked 500): the whole content area is blank,
+  including the "Rentals" heading; no message, no retry.
+- A blocked request fails differently from a 500; note what you see. Undo afterwards:
+  DevTools → More tools → **Network request blocking**, untick the rule.
+
+### B15. Rental cards are not links
+
+1. Open `https://practicesoftwaretesting.com/rentals`.
+2. Right-click a rental card or its name.
+
+- Seen by the planner 2026-12-19: no "Open link in new tab" in the menu, and middle-click does
+  nothing. The cards are `div`s with a click handler, not links.
+- Question: should a shopper comparing machines be able to open each in its own tab?
+
+### B16. No rentals: no message
+
+Needs Chrome's response override (DevTools → Network, right-click the `products` request →
+**Override content**; allow the folder Chrome asks for).
+
+1. Open `https://practicesoftwaretesting.com/rentals`, override the `products` response and
+   replace the contents of its `data` array with nothing (`"data": []`). Save, reload.
+
+- Expected (my assessment): a line such as "No rentals available", not a bare heading.
+- Seen by the planner 2026-12-19 (mocked): only the "Rentals" heading; no message.
+- Undo afterwards: DevTools → Sources → **Overrides**, untick "Enable Local Overrides".
 
 ## C. Seen, probably by design (no action unless you disagree)
 
