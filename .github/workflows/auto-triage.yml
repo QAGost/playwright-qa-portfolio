@@ -107,8 +107,8 @@ jobs:
                       Your final message is the report, in markdown: a heading "Auto-triage", then one
                       section per failing test with its title and file, its class, the evidence and your
                       proposed diff in a ```diff block if there is one. End with: "Nothing was changed.
-                      To apply a fix, run /heal <test> locally; for an app defect, draft the report
-                      with /issue."
+                      To apply a fix, run `/heal <test>` locally; for an app defect, draft the report
+                      with `/issue`."
                   claude_args: >-
                       --agent test-healer
                       --permission-mode default
