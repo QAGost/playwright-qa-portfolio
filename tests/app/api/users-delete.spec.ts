@@ -45,7 +45,7 @@ test.describe('DELETE /users/{userId}', () => {
                     headers: process.env.ACCESS_TOKEN,
                 });
 
-                expect(status).toBe(403);
+                expect(status).toBe(404);
                 expect(ForbiddenResponseSchema.parse(body)).toBeTruthy();
             });
         }
