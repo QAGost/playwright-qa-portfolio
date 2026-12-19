@@ -1,12 +1,13 @@
 name: Auto-triage
 
-# When "Playwright Tests" fails, Claude runs the test-healer agent
-# (.claude/agents/test-healer.md) on the failing API tests and classifies each
-# failure: test defect, value drift, contract drift, app defect or
-# environment (outage, the site's hourly data wipe, a flaky run). The result
-# goes to this run's summary and, for a pull request, a comment on it.
+# When "Playwright Tests" fails, Claude runs as the test-healer agent
+# (.claude/agents/test-healer.md, the same agent /heal uses) on the failing API
+# tests and classifies each failure: test defect, value drift, contract drift,
+# app defect or environment (outage, the site's hourly data wipe, a flaky
+# run). The report goes to this run's summary and, for a pull request, a
+# comment on it.
 #
-# Triage only: Claude has no edit, write, git or network tools here, and
+# Triage only: the agent has no edit, write or network tools here, and
 # nothing is committed. A proposed fix is a diff in the report; a person
 # applies it locally with /heal. Issues are opened by hand (/issue), so
 # environment noise never becomes a ticket.
@@ -14,11 +15,12 @@ name: Auto-triage
 # Not a required check: triage advises, it never blocks a merge.
 #
 # Trust: workflow_run runs with this repository's secrets, so it only acts on
-# runs from this repository's own branches, never from forks. GitHub runs a
-# workflow_run workflow from the default branch only, so a change to this
-# file takes effect after it is merged.
-# Dependabot's runs are skipped too: the action refuses to run for bots, and
-# a Dependabot failure is a dependency update to look at by hand.
+# runs from this repository's own branches, never from forks. Dependabot's
+# runs are skipped too: the action refuses to run for bots, and a Dependabot
+# failure is a dependency update to look at by hand. GitHub runs a
+# workflow_run workflow from the default branch only; "Run workflow" (manual,
+# write access only) runs the file from the branch you pick, so a change to
+# this file can be tried on its branch before it is merged.
 #
 # Login: the CLAUDE_CODE_OAUTH_TOKEN secret, made with `claude setup-token`
 # (a Claude subscription; usage counts against that plan).
@@ -27,20 +29,27 @@ on:
     workflow_run:
         workflows: ['Playwright Tests']
         types: [completed]
+    workflow_dispatch:
+        inputs:
+            ref:
+                description: 'Branch or commit to triage'
+                required: true
+                type: string
 
 permissions:
     contents: read
 
 concurrency:
-    group: auto-triage-${{ github.event.workflow_run.head_branch }}
+    group: auto-triage-${{ github.event.workflow_run.head_branch || inputs.ref }}
     cancel-in-progress: true
 
 jobs:
     triage:
         if: >-
-            github.event.workflow_run.conclusion == 'failure' &&
+            github.event_name == 'workflow_dispatch' ||
+            (github.event.workflow_run.conclusion == 'failure' &&
             github.event.workflow_run.head_repository.full_name == github.repository &&
-            github.event.workflow_run.actor.login != 'dependabot[bot]'
+            github.event.workflow_run.actor.login != 'dependabot[bot]')
         runs-on: ubuntu-latest
         timeout-minutes: 20
         permissions:
@@ -52,7 +61,7 @@ jobs:
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
-                  ref: ${{ github.event.workflow_run.head_sha }}
+                  ref: ${{ github.event.workflow_run.head_sha || inputs.ref }}
                   persist-credentials: false
 
             - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -71,6 +80,10 @@ jobs:
                     echo "API_URL=$API_URL"
                   } > env/.env.dev
 
+            # --agent test-healer: the session runs as the healer itself (its
+            # instructions, tools and model), so there is no subagent that
+            # could still be working when the report is written; that
+            # happened on 2026-12-19 and the report came back unclassified.
             # --permission-mode default: a tool outside --allowedTools is
             # denied, not approved by auto mode. The allowed set is read-only
             # plus running Playwright and reading its traces.
@@ -81,42 +94,51 @@ jobs:
                   claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
                   github_token: ${{ secrets.GITHUB_TOKEN }}
                   prompt: |
-                      The "Playwright Tests" workflow failed: ${{ github.event.workflow_run.html_url }}
-                      Triage it. Do not change, create or commit any file.
+                      You are running in CI (a GitHub Actions job): ${{ github.event.workflow_run.html_url || 'a manual triage run' }}
+                      Triage only: change, create or commit no file, and nobody can reply "apply".
+                      CI runs only the API project, and there is no playwright-cli browser: for the
+                      live check, re-run the one test once.
 
-                      1. Run `npx playwright test --project=api --reporter=list --workers=1 --retries=0 --trace retain-on-failure`
-                         to find the failing tests. CI runs only the API project.
-                      2. For each failing test, use the test-healer subagent (.claude/agents/test-healer.md).
-                         If subagents are not available, read that file and follow its procedure yourself.
-                         This is CI: nobody can reply "apply", and there is no playwright-cli browser;
-                         for the live check, re-run that one test once.
-                      3. If every test passes now, say the failure did not reproduce, which points to
-                         the environment or a flaky run, and stop.
+                      Find the failing tests with:
+                      npx playwright test --project=api --reporter=list --workers=1 --retries=0 --trace retain-on-failure
+                      Then follow your procedure for each failing test. If every test passes, say the
+                      failure did not reproduce (environment or a flaky run) and stop.
 
-                      Return the report as markdown in the `markdown` field: a heading "Auto-triage",
-                      then one section per failing test with its title and file, its class (Test defect,
-                      Value drift, Contract drift, App defect or Environment), the evidence (failing line,
-                      expected versus received) and the healer's proposed diff in a ```diff block if there
-                      is one. End with: "Nothing was changed. To apply a fix, run /heal <test> locally;
-                      for an app defect, draft the report with /issue."
+                      Your final message is the report, in markdown: a heading "Auto-triage", then one
+                      section per failing test with its title and file, its class, the evidence and your
+                      proposed diff in a ```diff block if there is one. End with: "Nothing was changed.
+                      To apply a fix, run `/heal <test>` locally; for an app defect, draft the report
+                      with `/issue`."
                   claude_args: >-
+                      --agent test-healer
                       --permission-mode default
                       --max-turns 40
-                      --allowedTools "Read,Grep,Glob,Skill,Task,Agent,Bash(npx playwright test:*),Bash(npx playwright show-trace:*)"
-                      --json-schema '{"type":"object","properties":{"markdown":{"type":"string"}},"required":["markdown"]}'
+                      --allowedTools "Read,Grep,Glob,Skill,Bash(npx playwright test:*),Bash(npx playwright show-trace:*)"
 
-            # The report is untrusted text (it quotes test output and the
-            # site's responses): it travels through an env var into a file,
-            # never into a shell command line.
+            # The report script comes from this workflow's own commit, not
+            # from the branch under triage: that branch may predate the
+            # script, and the code that publishes must be the trusted one.
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              if: always() && steps.triage.outputs.execution_file != ''
+              with:
+                  ref: ${{ github.sha }}
+                  path: .triage-tools
+                  sparse-checkout: .github/scripts
+                  persist-credentials: false
+
+            # The report is the agent's final message, read from the action's
+            # execution file. It is untrusted text (it quotes test output and
+            # the site's responses): it goes into a file, never into a shell
+            # command line.
             - name: Publish the report
-              if: steps.triage.outputs.structured_output != ''
+              if: always() && steps.triage.outputs.execution_file != ''
               env:
-                  REPORT: ${{ fromJSON(steps.triage.outputs.structured_output).markdown }}
+                  EXECUTION_FILE: ${{ steps.triage.outputs.execution_file }}
                   PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
                   GH_TOKEN: ${{ github.token }}
                   REPO: ${{ github.repository }}
               run: |
-                  printf '%s\n' "$REPORT" > triage-report.md
+                  node .triage-tools/.github/scripts/triage-report.mjs "$EXECUTION_FILE" triage-report.md
                   cat triage-report.md >> "$GITHUB_STEP_SUMMARY"
                   if [ -n "$PR_NUMBER" ]; then
                     gh pr comment "$PR_NUMBER" --repo "$REPO" --body-file triage-report.md
