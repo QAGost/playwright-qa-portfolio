@@ -28,9 +28,8 @@ the double-click.
 
 ## Expected
 
-The header count and the cart quantity agree. For two clicks that is 2 and 2; for one add it is 1 and
-
-1.
+The header count and the cart quantity agree. For two clicks that is 2 and 2; for one add it is 1
+and 1.
 
 Expected (my assessment): a shopper who sees "2" in the header expects 2 in the cart, and a second
 click on the same product either adds one more or is ignored while the first request is pending.
@@ -70,4 +69,5 @@ in.
 ## Related issues
 
 None found: searches of `testsmith-io/practice-software-testing` for "cart double click",
-"add to cart quantity badge" and "cart two carts" returned no issues (2026-11-23).
+"add to cart quantity badge" and "cart two carts" returned no issues (2026-11-23). Searched again
+on 2026-12-19, adding "double click add to cart": still none, open or closed.
