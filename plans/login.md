@@ -80,16 +80,16 @@ are not redirected.
 
 | Element                         | Proposed locator (verified live)                                                     | Notes                                                                                                                                                                                                                                                                                                                                                            |
 | ------------------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Heading                         | `getByRole('heading', { name: 'Login' })`                                            | Exists as `AppPage.loginHeading`. Level 3.                                                                                                                                                                                                                                                                                                                       |
-| Email field                     | `getByLabel('Email address *')`                                                      | Exists as `AppPage.emailInput`. `type="email"`, placeholder "Your email", `data-test="email"`.                                                                                                                                                                                                                                                                   |
-| Password field                  | `getByLabel('Password *')`                                                           | Exists as `AppPage.passwordInput`. `type="password"`, placeholder "Your password", `data-test="password"`.                                                                                                                                                                                                                                                       |
+| Heading                         | `getByRole('heading', { name: 'Login' })`                                            | Exists as `LoginPage.heading`. Level 3.                                                                                                                                                                                                                                                                                                                          |
+| Email field                     | `getByLabel('Email address *')`                                                      | Exists as `LoginPage.emailInput`. `type="email"`, placeholder "Your email", `data-test="email"`.                                                                                                                                                                                                                                                                 |
+| Password field                  | `getByLabel('Password *')`                                                           | Exists as `LoginPage.passwordInput`. `type="password"`, placeholder "Your password", `data-test="password"`.                                                                                                                                                                                                                                                     |
 | Show/hide password button       | `getByTestId('login-form').locator('button[type="button"]')`                         | **Approved CSS exception (2026-11-22):** no accessible name, no `data-test`, and the app can't get one. Scoped to the form, where it is the only `button[type="button"]` (Login is an `input type="submit"`, the Google button is outside the form). Needs the `eslint-disable-next-line playwright/no-raw-locators -- <reason>` line per the `selectors` skill. |
-| Login button                    | `getByRole('button', { name: 'Login' })`                                             | Exists as `AppPage.loginButton`. An `input type="submit"`, `data-test="login-submit"`.                                                                                                                                                                                                                                                                           |
+| Login button                    | `getByRole('button', { name: 'Login' })`                                             | Exists as `LoginPage.loginButton`. An `input type="submit"`, `data-test="login-submit"`.                                                                                                                                                                                                                                                                         |
 | Sign in with Google             | `getByRole('button', { name: 'Sign in with Google' })`                               | No `data-test`.                                                                                                                                                                                                                                                                                                                                                  |
 | Login form                      | `getByTestId('login-form')`                                                          | The `<form>` has no accessible name, so no `form` role. Used as the visual-check target.                                                                                                                                                                                                                                                                         |
 | Email field error               | `getByText(Messages.EMAIL_REQUIRED)` / `getByText(Messages.EMAIL_FORMAT_INVALID)`    | Exist. Rendered in `data-test="email-error"` (`alert alert-danger`).                                                                                                                                                                                                                                                                                             |
 | Password field error            | `getByText(Messages.PASSWORD_REQUIRED)` / `getByText(<new PASSWORD_LENGTH_INVALID>)` | Required exists; length is new. Rendered in `data-test="password-error"`.                                                                                                                                                                                                                                                                                        |
-| Login error                     | `getByText(Messages.LOGIN_ERROR)`                                                    | Exists as `AppPage.errorMessage`. Container `data-test="login-error"`, `aria-live="assertive"`, below the links.                                                                                                                                                                                                                                                 |
+| Login error                     | `getByText(Messages.LOGIN_ERROR)`                                                    | Exists as `LoginPage.errorMessage`. Container `data-test="login-error"`, `aria-live="assertive"`, below the links.                                                                                                                                                                                                                                               |
 | Register link                   | `getByRole('link', { name: 'Register your account' })`                               | `data-test="register-link"`, goes to `/auth/register`.                                                                                                                                                                                                                                                                                                           |
 | Forgot password link            | `getByRole('link', { name: 'Forgot your Password?' })`                               | `data-test="forgot-password-link"`, goes to `/auth/forgot-password`.                                                                                                                                                                                                                                                                                             |
 | User menu (signed in)           | `NavigationComponent.userMenu` (`getByTestId('nav-menu')`)                           | Exists. Shows the user's name.                                                                                                                                                                                                                                                                                                                                   |
@@ -155,7 +155,7 @@ from LOGIN-18.
 | ~~LOGIN-08~~ |          |               | Merged into LOGIN-22                                                          |                       | dropped                        |
 
 Unless stated otherwise, every scenario starts signed out: `resetStorageState()` and
-`appPage.openLoginPage()` in `beforeEach`, as in the existing `tests/app/functional/login.spec.ts`.
+`loginPage.open()` in `beforeEach`, as in the existing `tests/app/functional/login.spec.ts`.
 
 ### LOGIN-01: Valid credentials sign the user in (P1, `@smoke`)
 
@@ -192,7 +192,7 @@ Unless stated otherwise, every scenario starts signed out: `resetStorageState()`
     1. GIVEN the user is signed out
     2. WHEN the user opens the login page
     3. THEN the heading, both fields and the Login button are visible
-- Expected: `loginHeading`, `emailInput`, `passwordInput`, `loginButton` visible; URL ends with
+- Expected: `LoginPage.heading`, `emailInput`, `passwordInput`, `loginButton` visible; URL ends with
   `AppRoutes.LOGIN`.
 - Data: none.
 - Cleanup: none: read-only.
@@ -433,7 +433,7 @@ Unless stated otherwise, every scenario starts signed out: `resetStorageState()`
     1. GIVEN the customer is on `/account`
     2. WHEN they reload the page, and when they open `/account` in a new tab of the same context
     3. THEN both times the "My account" heading and the user menu are visible
-- Expected: `accountHeading` and `nav.userMenu` visible after `page.reload()` and in
+- Expected: `AccountPage.heading` and `nav.userMenu` visible after `page.reload()` and in
   `context.newPage()`; URL ends with `AppRoutes.ACCOUNT` both times.
 - Data: storage state.
 - Cleanup: none: read-only; the new tab is closed.
@@ -467,8 +467,8 @@ Unless stated otherwise, every scenario starts signed out: `resetStorageState()`
     1. GIVEN the customer logged in, landed on `/account`, and signed out
     2. WHEN they press the browser Back button
     3. THEN they see the login page, not the account page
-- Expected: after `page.goBack()`: URL ends with `AppRoutes.LOGIN`; `loginHeading` visible;
-  `accountHeading` hidden; `nav.signInLink` visible. (Observed live: Back briefly targets
+- Expected: after `page.goBack()`: URL ends with `AppRoutes.LOGIN`; `LoginPage.heading` visible;
+  `AccountPage.heading` hidden; `nav.signInLink` visible. (Observed live: Back briefly targets
   `/account`, then the app redirects to `/auth/login`.)
 - Data: `APP_EMAIL`, `APP_PASSWORD`.
 - Cleanup: none: only the test's own session is signed out.
@@ -482,7 +482,7 @@ Unless stated otherwise, every scenario starts signed out: `resetStorageState()`
     1. GIVEN the visitor is signed out
     2. WHEN they open `/account` directly
     3. THEN they are sent to the login page and no account content is shown
-- Expected: URL ends with `AppRoutes.LOGIN`; `loginHeading` visible; `accountHeading` hidden.
+- Expected: URL ends with `AppRoutes.LOGIN`; `LoginPage.heading` visible; `AccountPage.heading` hidden.
   (Observed live for `/account` and `/account/favorites`.)
 - Data: none.
 - Cleanup: none: read-only.
@@ -564,13 +564,13 @@ Unless stated otherwise, every scenario starts signed out: `resetStorageState()`
 
 ## Code this plan will need
 
-- Page object / component: login locators stay in `pages/app/app.page.ts` (`AppPage`). New
+- Page object / component: login locators live in `pages/app/login.page.ts` (`LoginPage`). New
   members: `passwordLengthError`, `loginForm`, `loginErrorAlert`, `googleSignInButton`,
   `registerLink`, `forgotPasswordLink`, `passwordToggle` (approved scoped CSS), plus actions
-  such as `submitWithEnter` and `togglePasswordVisibility`. New `pages/app/account.page.ts`
-  (`AccountPage`: heading, `openAccountPage()`) takes over `accountHeading` (Open question 5).
+  such as `submitWithEnter` and `togglePasswordVisibility`. `pages/app/account.page.ts`
+  (`AccountPage`: `heading`, `open()`) holds the account heading (Open question 5).
   `NavigationComponent` already has the sign-in, user-menu and sign-out locators.
-- Fixture registration: exists (`appPage`, `resetStorageState`); add `accountPage`.
+- Fixture registration: exists (`loginPage`, `accountPage`, `nav`, `resetStorageState`).
 - Enums (`enums/app/app.ts`): `Messages.PASSWORD_LENGTH_INVALID = 'Password length is invalid'`;
   `AppRoutes.REGISTER = '/auth/register'`; `AppRoutes.FORGOT_PASSWORD = '/auth/forgot-password'`;
   `AppRoutes.ACCOUNT = '/account'`.
@@ -617,7 +617,12 @@ Unless stated otherwise, every scenario starts signed out: `resetStorageState()`
    `missing@domain` + `short`, expecting the server error. I didn't re-check that case or loop
    the full `INVALID_EMAILS` set. Should LOGIN-06 loop all of `INVALID_EMAILS` (each value
    verified live during /codetest), or stay with the observed value?
-5. ~~Page-object layout.~~ **Resolved 2026-11-22:** login locators stay in `AppPage`; a new
+5. ~~Page-object layout.~~ **Revised 2026-12-19:** `AppPage` is gone. The header is the `nav`
+   fixture (`NavigationComponent`) and the account heading is `AccountPage.heading`
+   (`pages/app/account.page.ts`), as planned on 2026-11-22. **Revised 2026-12-15:** the login form moved to its own
+   `LoginPage` (`pages/app/login.page.ts`), so each page has one page object and `AppPage`
+   holds only what every page shares. Earlier decision (2026-11-22): login locators stay in
+   `AppPage`; a new
    `AccountPage` (`pages/app/account.page.ts`: heading, `openAccountPage()`) takes over
    `accountHeading` from `AppPage`, registered as a fixture.
 6. ~~Check the signed-in user's name?~~ **Resolved 2026-11-22:** yes, from `GET /users/me`

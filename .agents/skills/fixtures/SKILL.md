@@ -41,7 +41,7 @@ description: Use when registering a page object as a fixture, adding a setup/tea
 
     None of the rows fit → ask.
 
-2. Page object: add the property to `FrameworkFixtures` and the body `async ({ page }, use) => { await use(new X(page)); }`, shaped like `appPage` in the real file. No `mergeTests` change.
+2. Page object: add the property to `FrameworkFixtures` and the body `async ({ page }, use) => { await use(new X(page)); }`, shaped like `loginPage` in the real file. No `mergeTests` change.
 3. Lifecycle fixture: add the type to `HelperFixtures`; write setup → `use` → teardown per `references/lifecycle.md`, calling `apiRequest` from `fixtures/api/plain-function.ts` with data from a factory (`data-strategy`) and the body parsed with the endpoint's schema before `use`.
 4. New category: file skeleton and the `mergeTests()` line per `references/lifecycle.md`.
 5. Run `npx tsc --noEmit`, then the spec that consumes the fixture.

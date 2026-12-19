@@ -119,12 +119,12 @@ test.describe('functional product page', () => {
     test(
         'should add the product to the cart and show it there',
         { tag: '@smoke' },
-        async ({ page, appPage, productPage, checkoutPage }) => {
+        async ({ page, nav, productPage, checkoutPage }) => {
             const quantity = String(appConfig.defaultQuantity);
             let unitPrice = '';
 
             await test.step('GIVEN the cart is empty and the shopper knows the unit price', async () => {
-                await expect(appPage.nav.cartQuantity).toBeHidden();
+                await expect(nav.cartQuantity).toBeHidden();
                 unitPrice = (await productPage.unitPrice.innerText()).trim();
             });
 
@@ -138,11 +138,11 @@ test.describe('functional product page', () => {
                     body: await page.screenshot(),
                     contentType: 'image/png',
                 });
-                await expect(appPage.nav.cartQuantity).toHaveText(quantity);
+                await expect(nav.cartQuantity).toHaveText(quantity);
             });
 
             await test.step('AND the cart lists this product once, at the unit price', async () => {
-                await appPage.nav.openCart();
+                await nav.openCart();
                 await expect(page).toHaveURL(
                     new RegExp(`${AppRoutes.CHECKOUT}$`)
                 );
@@ -168,7 +168,7 @@ test.describe('functional product page', () => {
     test(
         'should add several at once and price the line at that many times the unit price',
         { tag: '@sanity' },
-        async ({ appPage, productPage, checkoutPage }) => {
+        async ({ nav, productPage, checkoutPage }) => {
             const quantity = appConfig.severalQuantity;
             let unitPrice = '';
 
@@ -182,10 +182,8 @@ test.describe('functional product page', () => {
             });
 
             await test.step('THEN the cart count and the line show that quantity at that many times the price', async () => {
-                await expect(appPage.nav.cartQuantity).toHaveText(
-                    String(quantity)
-                );
-                await appPage.nav.openCart();
+                await expect(nav.cartQuantity).toHaveText(String(quantity));
+                await nav.openCart();
                 await expect(checkoutPage.lineQuantities).toHaveValue(
                     String(quantity)
                 );
@@ -203,25 +201,23 @@ test.describe('functional product page', () => {
     test(
         'should add to the same line when the product is added again',
         { tag: '@sanity' },
-        async ({ appPage, productPage, checkoutPage }) => {
+        async ({ nav, productPage, checkoutPage }) => {
             const twice = appConfig.defaultQuantity * 2;
 
             await test.step('GIVEN one unit is in the cart', async () => {
                 await productPage.addToCart();
-                await expect(appPage.nav.cartQuantity).toHaveText(
+                await expect(nav.cartQuantity).toHaveText(
                     String(appConfig.defaultQuantity)
                 );
             });
 
             await test.step('WHEN the shopper adds it again', async () => {
                 await productPage.addToCart();
-                await expect(appPage.nav.cartQuantity).toHaveText(
-                    String(twice)
-                );
+                await expect(nav.cartQuantity).toHaveText(String(twice));
             });
 
             await test.step('THEN the cart has one line with the summed quantity', async () => {
-                await appPage.nav.openCart();
+                await nav.openCart();
                 await expect(checkoutPage.productTitles).toHaveText([
                     productToBuy,
                 ]);
@@ -236,10 +232,10 @@ test.describe('functional product page', () => {
     test(
         'should keep the cart when the page is reloaded',
         { tag: '@sanity' },
-        async ({ page, appPage, productPage, checkoutPage }) => {
+        async ({ page, nav, productPage, checkoutPage }) => {
             await test.step('GIVEN a product is in the cart', async () => {
                 await productPage.addToCart();
-                await expect(appPage.nav.cartQuantity).toHaveText(
+                await expect(nav.cartQuantity).toHaveText(
                     String(appConfig.defaultQuantity)
                 );
             });
@@ -249,10 +245,10 @@ test.describe('functional product page', () => {
             });
 
             await test.step('THEN the cart still holds the same product and count', async () => {
-                await expect(appPage.nav.cartQuantity).toHaveText(
+                await expect(nav.cartQuantity).toHaveText(
                     String(appConfig.defaultQuantity)
                 );
-                await appPage.nav.openCart();
+                await nav.openCart();
                 await expect(checkoutPage.productTitles).toHaveText([
                     productToBuy,
                 ]);
@@ -264,17 +260,17 @@ test.describe('functional product page', () => {
     test(
         'should leave the cart matching the badge after a double-click on Add to cart',
         { tag: '@sanity' },
-        async ({ appPage, productPage, checkoutPage }) => {
+        async ({ nav, productPage, checkoutPage }) => {
             let badge = '';
 
             await test.step('WHEN the shopper double-clicks "Add to cart"', async () => {
                 await productPage.doubleClickAddToCart();
-                await expect(appPage.nav.cartQuantity).toBeVisible();
-                badge = (await appPage.nav.cartQuantity.innerText()).trim();
+                await expect(nav.cartQuantity).toBeVisible();
+                badge = (await nav.cartQuantity.innerText()).trim();
             });
 
             await test.step('THEN the cart line holds the quantity the badge shows', async () => {
-                await appPage.nav.openCart();
+                await nav.openCart();
                 await expect(checkoutPage.lineQuantities).toBeVisible();
                 // BUG: the badge counts both clicks but the cart holds one, observed 2026-11-23, see plans/product-page.md PP-06
                 // Marked here, not at the top, so that only this check may fail.

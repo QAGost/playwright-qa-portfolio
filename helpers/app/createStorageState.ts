@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { chromium, expect } from '@playwright/test';
 import { ApiEndpoints, StorageStatePaths } from '../../enums/app/app';
-import { AppPage } from '../../pages/app/app.page';
+import { LoginPage } from '../../pages/app/login.page';
 import { ApiRequestFn } from '../../fixtures/api/api-types';
 import {
     UserResponse,
@@ -157,10 +157,10 @@ export async function createAppStorageState(): Promise<void> {
     const browser = await chromium.launch();
     const context = await browser.newContext();
     const page = await context.newPage();
-    const appPage = new AppPage(page);
+    const loginPage = new LoginPage(page);
 
-    await appPage.openLoginPage();
-    await appPage.loginAndVerify(
+    await loginPage.open();
+    await loginPage.loginAndVerify(
         process.env.APP_EMAIL!,
         process.env.APP_PASSWORD!
     );
