@@ -18,7 +18,7 @@ description: Use when adding an environment variable, a config property, an envi
 
 - Endpoint paths, routes and storage-state paths are enums (`enums`), never config properties or env vars.
 - Every env var the scaffold reads is declared in `env/.env.example` with a safe placeholder (no real domain, token or password); the one exception is `ACCESS_TOKEN`, minted at runtime by the auth setup (`helpers`).
-- A config property exists only for a URL or infrastructure setting worth a documented surface: app values in `config/app.ts`, utility services in `config/util/util.ts`, each with a JSDoc line naming its env var; credentials stay env-only.
+- A config property exists only for a URL or infrastructure setting worth a documented surface: app values in `config/app.ts`, utility services and test-tooling settings (`perfTrendsConfig`, `mutationConfig`) in `config/util/util.ts`, each with a JSDoc line naming its env var; credentials stay env-only.
 - Only `env/.env.example` is tracked; a real env file is never committed.
 - `ENVIRONMENT` and `CI` are shell variables, never written to an env file.
 
@@ -32,4 +32,4 @@ description: Use when adding an environment variable, a config property, an envi
 
 ## References
 
-- None. The live instances are `env/.env.example`, `config/app.ts` (`appConfig`), `config/util/util.ts` (`utilityConfig`) and the `dotenv` block at the top of `playwright.config.ts`.
+- None. The live instances are `env/.env.example`, `config/app.ts` (`appConfig`), `config/util/util.ts` (`utilityConfig`, `perfTrendsConfig`, `mutationConfig`) and the `dotenv` block at the top of `playwright.config.ts`.
