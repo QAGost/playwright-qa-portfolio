@@ -580,7 +580,7 @@ Unless stated otherwise, every scenario starts signed out: `resetStorageState()`
   calls `/users/logout` on sign-out.
 - Data: the `freshUser` fixture. Cleanup: none.
 - Checklist: `docs/manual-verification.md` A13 (verified by hand 2026-12-19).
-- Bug report: `docs/bug-reports/login-sign-out-token.md` (drafted 2026-12-19, not yet filed).
+- Bug report: `docs/bug-reports/login-sign-out-token.md` (drafted 2026-12-19, kept as a report sample).
 
 ## Code this plan will need
 
