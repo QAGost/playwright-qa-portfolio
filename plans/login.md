@@ -579,7 +579,8 @@ Unless stated otherwise, every scenario starts signed out: `resetStorageState()`
 - Marker: `test.fail()` before the 401 check, with a `// BUG:` line; remove it once the app
   calls `/users/logout` on sign-out.
 - Data: the `freshUser` fixture. Cleanup: none.
-- Checklist: `docs/manual-verification.md` A13 (to verify by hand before `/issue`).
+- Checklist: `docs/manual-verification.md` A13 (verified by hand 2026-12-19).
+- Bug report: `docs/bug-reports/login-sign-out-token.md` (drafted 2026-12-19, not yet filed).
 
 ## Code this plan will need
 

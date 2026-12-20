@@ -30,7 +30,7 @@ site deletes all users every hour).
 | A10 | Catalog writes are accepted without a token                 | api-security SEC-09                                  | [ ]                    | Medium   |
 | A11 | The cart accepts more rental hours than the product page    | rentals RE-09                                        | [ ]                    | Low      |
 | A12 | A rental card takes keyboard focus but Enter does nothing   | rentals RE-05                                        | [ ]                    | Low      |
-| A13 | Sign-out leaves the access token valid                      | login LOGIN-27                                       | [x] you, 2026-12-19    | Medium   |
+| A13 | Sign-out leaves the access token valid                      | login LOGIN-27; bug-reports/login-sign-out-token.md  | [x] you, 2026-12-19    | Medium   |
 
 ### A1. Double-click on Add to cart: badge 2, cart holds 1
 
