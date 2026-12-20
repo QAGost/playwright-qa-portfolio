@@ -125,7 +125,9 @@ report it as a likely bug with the error, the screenshot path and the steps to r
 
 **Known-defect exception (approved 2026-11-22).** A scenario the plan itself marks as a likely
 defect (observed live during `/page`, or confirmed by the human) is written with its correct,
-unweakened expectation and marked `test.fail()` as the first line of the test body, with a
+unweakened expectation and marked `test.fail()` as the first line of the test body (or directly
+before the defect check when earlier steps must still pass; see `test-standards`
+`references/known-defects.md`), with a
 `// BUG: <what is wrong>, observed <date>, see plans/<name>.md <ID>` line above it. Playwright
 then reports it green while the defect exists and red once the app is fixed, which is the
 signal to remove the marker. Never use this for a failure found during your run: that is
