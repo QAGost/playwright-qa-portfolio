@@ -1,11 +1,10 @@
 # [Bug][Login] Double-clicking the Login button sends two login requests
 
-|                          |                                                                               |
-| ------------------------ | ----------------------------------------------------------------------------- |
-| Status                   | Drafted 2026-11-22; not yet filed upstream                                    |
-| Upstream issue           | _to be added once filed at github.com/testsmith-io/practice-software-testing_ |
-| Found by                 | Test plan [`plans/login.md`](../../plans/login.md), scenario LOGIN-25         |
-| Severity (my assessment) | Minor; higher if each request counts toward the account lockout               |
+|                          |                                                                                                       |
+| ------------------------ | ----------------------------------------------------------------------------------------------------- |
+| Status                   | Drafted 2026-11-22; verified by hand and by script (checklist A2); kept as a report sample, not filed |
+| Found by                 | Test plan [`plans/login.md`](../../plans/login.md), scenario LOGIN-25                                 |
+| Severity (my assessment) | Minor; higher if each request counts toward the account lockout                                       |
 
 ## Context
 
