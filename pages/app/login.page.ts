@@ -1,5 +1,10 @@
 import { expect, Locator, Page } from '@playwright/test';
-import { ApiEndpoints, AppRoutes, Messages } from '../../enums/app/app';
+import {
+    ApiEndpoints,
+    AppRoutes,
+    BrowserStorageKeys,
+    Messages,
+} from '../../enums/app/app';
 import { NavigationComponent } from '../components/navigation.component';
 
 /**
@@ -133,5 +138,18 @@ export class LoginPage {
     async loginAndVerify(email: string, password: string): Promise<void> {
         await this.login(email, password);
         await expect(this.nav.userMenu).toBeVisible();
+    }
+
+    /**
+     * Reads the API access token the app keeps in localStorage after a login,
+     * so a test can check what the API does with it.
+     *
+     * @returns {Promise<string | null>} The token, or null when nobody is signed in.
+     */
+    async readAuthToken(): Promise<string | null> {
+        return this.page.evaluate(
+            (key) => window.localStorage.getItem(key),
+            BrowserStorageKeys.AUTH_TOKEN
+        );
     }
 }

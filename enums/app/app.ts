@@ -53,6 +53,10 @@ export enum AppRoutes {
     PRODUCT = '/product',
     /** The signed-in shopper's invoices */
     INVOICES = '/account/invoices',
+    /** The signed-in shopper's favourite products */
+    FAVORITES = '/account/favorites',
+    /** The signed-in shopper's profile form */
+    PROFILE = '/account/profile',
 }
 
 /** API endpoint paths */
@@ -78,4 +82,13 @@ export enum StorageStatePaths {
     APP = '.auth/app/appStorageState.json',
     API_ACCESS_TOKEN = '.auth/app/apiAccessToken.json',
     RUN_USER = '.auth/app/runUser.json',
+}
+
+/**
+ * Keys the app writes to the browser's localStorage (observed live with
+ * playwright-cli on 2026-12-19).
+ */
+export enum BrowserStorageKeys {
+    /** The signed-in user's API access token (a JWT); removed on sign-out */
+    AUTH_TOKEN = 'auth-token',
 }

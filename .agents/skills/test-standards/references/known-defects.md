@@ -27,6 +27,12 @@ test(
 );
 ```
 
+When the steps before the defect must still pass (sign-in, setup, an earlier check), put
+`test.fail()` and its `// BUG:` line directly before the check that shows the defect instead, with
+the comment "Marked here, not at the top, so that only this check may fail." A failure in the
+earlier steps then stays red. Examples: PP-06 in `product-page.spec.ts`, LOGIN-27 in
+`login-session.creates-accounts.spec.ts`.
+
 Playwright reports the test green while the defect exists and red once the app is fixed. That red is the
 signal to delete the marker.
 

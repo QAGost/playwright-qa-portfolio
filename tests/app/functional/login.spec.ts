@@ -29,6 +29,14 @@ const errorLocator = (
     }
 };
 
+/** Account pages that only a signed-in customer may see (LOGIN-21, observed live 2026-12-19). */
+const PROTECTED_ROUTES = [
+    AppRoutes.ACCOUNT,
+    AppRoutes.FAVORITES,
+    AppRoutes.INVOICES,
+    AppRoutes.PROFILE,
+] as const;
+
 /**
  * Login page (plans/login.md). Every test starts signed out on the login
  * page. Successful logins use the run user from the setup project; failed
@@ -220,6 +228,34 @@ test.describe('functional login', () => {
             });
         }
     );
+
+    // LOGIN-21
+    for (const route of PROTECTED_ROUTES) {
+        test(
+            `should send a signed-out visitor from ${route} to the login page`,
+            { tag: '@sanity' },
+            async ({ page, loginPage, accountPage, nav }) => {
+                await test.step('GIVEN the visitor is signed out', async () => {
+                    await expect(nav.signInLink).toBeVisible();
+                });
+
+                await test.step(`WHEN a signed-out visitor opens ${route} directly`, async () => {
+                    await page.goto(`${process.env.APP_URL!}${route}`, {
+                        waitUntil: 'domcontentloaded',
+                    });
+                });
+
+                await test.step('THEN the login page is shown and no account content', async () => {
+                    await expect(page).toHaveURL(
+                        `${process.env.APP_URL!}${AppRoutes.LOGIN}`
+                    );
+                    await expect(loginPage.heading).toBeVisible();
+                    await expect(accountPage.heading).toBeHidden();
+                    await expect(nav.signInLink).toBeVisible();
+                });
+            }
+        );
+    }
 
     for (const {
         description,

@@ -30,6 +30,7 @@ site deletes all users every hour).
 | A10 | Catalog writes are accepted without a token                 | api-security SEC-09                                  | [ ]                    | Medium   |
 | A11 | The cart accepts more rental hours than the product page    | rentals RE-09                                        | [ ]                    | Low      |
 | A12 | A rental card takes keyboard focus but Enter does nothing   | rentals RE-05                                        | [ ]                    | Low      |
+| A13 | Sign-out leaves the access token valid                      | login LOGIN-27                                       | [ ]                    | Medium   |
 
 ### A1. Double-click on Add to cart: badge 2, cart holds 1
 
@@ -244,6 +245,30 @@ or changed. **Never** send a valid body without a token.
 - Expected: the focused card opens its product page, as a mouse click does.
 - Seen by the planner 2026-12-19: the card is focused (outline drawn) but neither key does
   anything; the address stays `/rentals`.
+
+### A13. Sign-out leaves the access token valid
+
+Needs a terminal (Git Bash; PowerShell users: use `curl.exe`) and a **throwaway account**. The token
+lives 5 minutes, so do steps 3 to 5 without a break.
+
+1. Register a throwaway account (Sign in → Register your account) and sign in with it.
+2. DevTools → **Application** → Local Storage → `https://practicesoftwaretesting.com`: copy the
+   value of `auth-token`.
+3. Switch to the **Network** tab and type `logout` in the filter box.
+4. Sign out from the user menu (your name, top right). Note whether a `logout` request appears.
+5. Use the copied token:
+   `curl -s -o /dev/null -w "%{http_code}\n" https://api.practicesoftwaretesting.com/users/me -H "Authorization: Bearer <token>"`
+
+- Expected (my assessment): **401**. Signing out should end the session on the server, not only
+  in the browser (OWASP session management), and the API can do this: `GET /users/logout` ends a
+  token (see A6).
+- Seen by Claude 2026-12-19 with playwright-cli on a throwaway user: the sign-out sent **no**
+  `/users/logout` request and removed `auth-token` from localStorage; the old token still got
+  **200** from `GET /users/me`. As a control, a token sent to `GET /users/logout` (200) then got 401. The automated test `tests/app/functional/login-session.creates-accounts.spec.ts`
+  (LOGIN-27, `test.fail()`) reproduces it on every run.
+- Severity Medium: anyone who copied the token before sign-out (shared computer, a stolen token)
+  keeps full account access for up to 5 minutes after the user believes they signed out.
+- Next: tick Verified once you saw it yourself, then `/issue A13`.
 
 ## B. Gaps and observations (judgement calls)
 
