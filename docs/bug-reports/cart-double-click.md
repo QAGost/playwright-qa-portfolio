@@ -2,8 +2,7 @@
 
 |                          |                                                                                         |
 | ------------------------ | --------------------------------------------------------------------------------------- |
-| Status                   | Drafted 2026-11-23; verified by hand and by script; not yet filed upstream              |
-| Upstream issue           | _to be added once filed at github.com/testsmith-io/practice-software-testing_           |
+| Status                   | Drafted 2026-11-23; verified by hand and by script; kept as a report sample, not filed  |
 | Found by                 | Test plan [`plans/product-page.md`](../../plans/product-page.md), scenario PP-06        |
 | Automated test           | `tests/app/functional/product-page.spec.ts`, PP-06 (a known-defect test, `test.fail()`) |
 | Severity (my assessment) | Medium: the shopper is told they have 2 items and then finds 1, and pays for 1, not 2   |
