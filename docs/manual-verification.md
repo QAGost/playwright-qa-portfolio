@@ -30,7 +30,7 @@ site deletes all users every hour).
 | A10 | Catalog writes are accepted without a token                 | api-security SEC-09                                  | [ ]                    | Medium   |
 | A11 | The cart accepts more rental hours than the product page    | rentals RE-09                                        | [ ]                    | Low      |
 | A12 | A rental card takes keyboard focus but Enter does nothing   | rentals RE-05                                        | [ ]                    | Low      |
-| A13 | Sign-out leaves the access token valid                      | login LOGIN-27                                       | [ ]                    | Medium   |
+| A13 | Sign-out leaves the access token valid                      | login LOGIN-27                                       | [x] you, 2026-12-19    | Medium   |
 
 ### A1. Double-click on Add to cart: badge 2, cart holds 1
 
@@ -248,8 +248,10 @@ or changed. **Never** send a valid body without a token.
 
 ### A13. Sign-out leaves the access token valid
 
-Needs a terminal (Git Bash; PowerShell users: use `curl.exe`) and a **throwaway account**. The token
-lives 5 minutes, so do steps 3 to 5 without a break.
+Needs a terminal: Git Bash runs step 5 as written; in PowerShell use `curl.exe` and `-o NUL`
+instead of `-o /dev/null` (plain `curl` there is `Invoke-WebRequest`) and a **throwaway account**. The token
+expires 5 minutes after **sign-in** (step 1), not after sign-out, so do steps 1 to 5 without a
+break; a 401 later on only means the token ran out.
 
 1. Register a throwaway account (Sign in → Register your account) and sign in with it.
 2. DevTools → **Application** → Local Storage → `https://practicesoftwaretesting.com`: copy the
@@ -268,7 +270,10 @@ lives 5 minutes, so do steps 3 to 5 without a break.
   (LOGIN-27, `test.fail()`) reproduces it on every run.
 - Severity Medium: anyone who copied the token before sign-out (shared computer, a stolen token)
   keeps full account access for up to 5 minutes after the user believes they signed out.
-- Next: tick Verified once you saw it yourself, then `/issue A13`.
+- Result 2026-12-19, by you (browser and Git Bash): after signing out, the copied token still got
+  **200** from `GET /users/me`. Reproduces. The missing `/users/logout` request was seen by
+  Claude's exploration and the automated test, not checked by hand in the Network tab.
+- Next: `/issue A13`.
 
 ## B. Gaps and observations (judgement calls)
 
