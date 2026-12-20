@@ -1,5 +1,6 @@
 import { test as base } from '@playwright/test';
 import { appConfig } from '../../config/app';
+import { mutationConfig } from '../../config/util/util';
 import { findMutant } from './mutants';
 
 /** Annotation type recorded the first time the mutant changes a response in a test */
@@ -17,13 +18,13 @@ const SETUP_FILE_SUFFIX = '.setup.ts';
 export const test = base.extend({
     context: async ({ context }, use, testInfo) => {
         if (
-            appConfig.mutant === '' ||
+            mutationConfig.mutant === '' ||
             testInfo.file.endsWith(SETUP_FILE_SUFFIX)
         ) {
             await use(context);
             return;
         }
-        const mutant = findMutant(appConfig.mutant);
+        const mutant = findMutant(mutationConfig.mutant);
         const apiUrl = new URL(appConfig.apiUrl);
         const apiBasePath = apiUrl.pathname.replace(/\/$/, '');
         await context.route(
@@ -45,7 +46,7 @@ export const test = base.extend({
                 ) {
                     testInfo.annotations.push({
                         type: MUTANT_HIT_ANNOTATION,
-                        description: appConfig.mutant,
+                        description: mutationConfig.mutant,
                     });
                 }
                 await mutant.apply(route);

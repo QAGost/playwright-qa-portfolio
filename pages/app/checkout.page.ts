@@ -1,6 +1,5 @@
 import { Locator, Page } from '@playwright/test';
-import { appConfig } from '../../config/app';
-import { Messages } from '../../enums/app/app';
+import { Currency, Messages } from '../../enums/app/app';
 
 /**
  * Page Object for the checkout wizard (`/checkout`). Only the cart step, its
@@ -91,6 +90,6 @@ export class CheckoutPage {
      * @returns {string} The same price with the shop's currency symbol.
      */
     priceText(unitPrice: string): string {
-        return `${appConfig.currencySymbol}${unitPrice}`;
+        return `${Currency.SYMBOL}${unitPrice}`;
     }
 }

@@ -42,6 +42,12 @@ export enum PaymentMethods {
     GIFT_CARD = 'Gift Card',
 }
 
+/** Currency the shop shows prices in (verified on the cart, 2026-11-23) */
+export enum Currency {
+    /** Put directly before a price, e.g. `$14.15` */
+    SYMBOL = '$',
+}
+
 /** UI route paths */
 export enum AppRoutes {
     LOGIN = '/auth/login',

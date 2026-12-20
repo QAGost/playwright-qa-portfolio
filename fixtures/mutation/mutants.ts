@@ -1,5 +1,5 @@
 import type { Route } from '@playwright/test';
-import { appConfig } from '../../config/app';
+import { mutationConfig } from '../../config/util/util';
 import { ApiEndpoints } from '../../enums/app/app';
 
 /**
@@ -79,9 +79,9 @@ const rewriteBody =
     };
 
 const doublePrice = (old: unknown): unknown =>
-    typeof old === 'number' ? old * appConfig.mutantPriceFactor : old;
+    typeof old === 'number' ? old * mutationConfig.priceFactor : old;
 const renamed = (old: unknown): unknown =>
-    typeof old === 'string' ? `${old}${appConfig.mutantNameSuffix}` : old;
+    typeof old === 'string' ? `${old}${mutationConfig.nameSuffix}` : old;
 const emptied = (old: unknown): unknown => (Array.isArray(old) ? [] : old);
 const zero = (old: unknown): unknown => (typeof old === 'number' ? 0 : old);
 
@@ -102,7 +102,7 @@ export const mutants = {
         description: 'Opening an existing product answers "not found"',
         method: 'GET',
         matches: oneProduct,
-        apply: failWith(appConfig.notFoundStatus),
+        apply: failWith(mutationConfig.notFoundStatus),
     },
     'search-no-results': {
         description: 'Every search finds nothing',
@@ -112,37 +112,37 @@ export const mutants = {
     'products-server-error': {
         description: 'Every product request fails with a server error',
         matches: underneath(ApiEndpoints.PRODUCTS),
-        apply: failWith(appConfig.serverErrorStatus),
+        apply: failWith(mutationConfig.serverErrorStatus),
     },
     'login-rejected': {
         description: 'Valid credentials are rejected',
         method: 'POST',
         matches: exactly(ApiEndpoints.LOGIN),
-        apply: failWith(appConfig.unauthorizedStatus),
+        apply: failWith(mutationConfig.unauthorizedStatus),
     },
     'cart-add-fails': {
         description: 'Adding to the cart fails with a server error',
         method: 'POST',
         matches: underneath(ApiEndpoints.CARTS),
-        apply: failWith(appConfig.serverErrorStatus),
+        apply: failWith(mutationConfig.serverErrorStatus),
     },
     'favourite-add-fails': {
         description: 'Adding a favourite fails with a server error',
         method: 'POST',
         matches: exactly(ApiEndpoints.FAVORITES),
-        apply: failWith(appConfig.serverErrorStatus),
+        apply: failWith(mutationConfig.serverErrorStatus),
     },
     'payment-check-fails': {
         description: 'The payment check fails with a server error',
         method: 'POST',
         matches: exactly(ApiEndpoints.PAYMENT_CHECK),
-        apply: failWith(appConfig.serverErrorStatus),
+        apply: failWith(mutationConfig.serverErrorStatus),
     },
     'invoice-create-fails': {
         description: 'Placing the order fails with a server error',
         method: 'POST',
         matches: exactly(ApiEndpoints.INVOICES),
-        apply: failWith(appConfig.serverErrorStatus),
+        apply: failWith(mutationConfig.serverErrorStatus),
     },
 } satisfies Record<string, Mutant>;
 

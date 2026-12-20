@@ -1,4 +1,3 @@
-import { appConfig } from '../../../config/app';
 import { PaymentMethods } from '../../../enums/app/app';
 import { expect, test } from '../../../fixtures/pom/test-options';
 import { findProductToBuy } from '../../../helpers/app/products';
@@ -81,7 +80,7 @@ test.describe('e2e checkout', () => {
                 await expect(invoicesPage.heading).toBeVisible();
                 await expect(
                     invoicesPage.invoiceRow(invoiceNumber)
-                ).toContainText(`${appConfig.currencySymbol}${unitPrice}`);
+                ).toContainText(checkoutPage.priceText(unitPrice));
                 await test.info().attach('invoice list', {
                     body: await page.screenshot(),
                     contentType: 'image/png',

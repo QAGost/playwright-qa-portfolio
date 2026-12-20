@@ -292,7 +292,7 @@ test.describe('functional product page', () => {
             });
 
             await test.step('THEN the API refuses and the shopper is told why', async () => {
-                expect(status).toBe(appConfig.unauthorizedStatus);
+                expect(status).toBe(401);
                 await expect(
                     productPage.favouriteUnauthorizedToast
                 ).toBeVisible();
