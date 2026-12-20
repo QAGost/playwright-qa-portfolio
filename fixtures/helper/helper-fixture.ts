@@ -89,7 +89,9 @@ export type HelperFixtures = {
      * A new customer account registered for this test alone, for tests that
      * fail a login on purpose or end a session, so the shared run user is
      * never locked out or signed out. A spec that uses it is named
-     * `*.creates-accounts.spec.ts`.
+     * `*.creates-accounts.spec.ts`. Promoted before the 3-file threshold,
+     * approved by the human on 2026-12-19: the login gaps for user
+     * enumeration and the double-click (LOGIN-25) will use it too.
      */
     freshUser: RunUser;
 };

@@ -137,6 +137,7 @@ from LOGIN-18.
 | LOGIN-05     | P2       | `@sanity`     | Customer signs out                                                            | none                  | implemented                    |
 | LOGIN-20     | P2       | `@sanity`     | After sign-out, Back does not reopen the account (shared computer)            | none                  | implemented                    |
 | LOGIN-21     | P2       | `@sanity`     | Signed-out visitor opening an account page is sent to login                   | none                  | implemented                    |
+| LOGIN-27     | P2       | `@sanity`     | Signing out ends the session on the server, not only in the browser           | none                  | known defect                   |
 | LOGIN-22     | P3       | `@regression` | Keyboard-only customer signs in (Tab order, Enter submits); replaces LOGIN-08 | none                  | new                            |
 | LOGIN-23     | P3       | `@regression` | Customer who types the email in capitals gets in                              | none                  | new                            |
 | LOGIN-24     | P3       | `@regression` | Email pasted with spaces around it is sent trimmed                            | none                  | new                            |
@@ -146,7 +147,6 @@ from LOGIN-18.
 | LOGIN-10     | P3       | `@regression` | Forgetful customer follows "Forgot your Password?"                            | none                  | planned                        |
 | LOGIN-25     | P4       | `@regression` | Impatient double-click sends one login request                                | none                  | new, likely defect             |
 | LOGIN-26     | P4       | `@regression` | After being sent to login from an account page, customer returns there        | none                  | new, blocked (Open question 8) |
-| LOGIN-27     | P2       | `@sanity`     | Signing out ends the session on the server, not only in the browser           | none                  | known defect                   |
 | LOGIN-11     | P4       | `@regression` | Password length boundary: 3 accepted, 2 rejected                              | none                  | planned                        |
 | LOGIN-12     | P4       | `@regression` | Show/hide button reveals and hides the password                               | none                  | planned                        |
 | LOGIN-13     | P4       | `@regression` | Signed-in user opening the login page is not redirected                       | none                  | planned                        |

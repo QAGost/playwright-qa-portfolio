@@ -235,6 +235,10 @@ test.describe('functional login', () => {
             `should send a signed-out visitor from ${route} to the login page`,
             { tag: '@sanity' },
             async ({ page, loginPage, accountPage, nav }) => {
+                await test.step('GIVEN the visitor is signed out', async () => {
+                    await expect(nav.signInLink).toBeVisible();
+                });
+
                 await test.step(`WHEN a signed-out visitor opens ${route} directly`, async () => {
                     await page.goto(`${process.env.APP_URL!}${route}`, {
                         waitUntil: 'domcontentloaded',
