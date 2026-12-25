@@ -44,7 +44,7 @@ jobs:
 
             # The action picks the range from the event: push and PR scan their
             # own commits; schedule and workflow_dispatch scan the full history.
-            - uses: trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71 # v3.100.1
+            - uses: trufflesecurity/trufflehog@1b6c76a75e7c73c7b84fab503cc15fe4d3b1a821 # v3.100.2
               with:
                   # The scanner image; the action's default is `latest`, which
                   # would bypass the SHA pin. Keep in step with the version above.
@@ -98,12 +98,12 @@ jobs:
               with:
                   persist-credentials: false
 
-            - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+            - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
               with:
                   languages: ${{ matrix.language }}
                   build-mode: none
                   queries: security-extended
 
-            - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+            - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
               with:
                   category: /language:${{ matrix.language }}
